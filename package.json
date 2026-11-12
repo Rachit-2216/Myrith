@@ -1,0 +1,22 @@
+{
+  "name": "myrith",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/website"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @myrith/website",
+    "build": "npm run build --workspace @myrith/website",
+    "start": "npm run start --workspace @myrith/website",
+    "lint": "npm run lint --workspace @myrith/website",
+    "typecheck": "npm run typecheck --workspace @myrith/website",
+    "test": "npm run test --workspace @myrith/website"
+  },
+  "engines": {
+    "node": ">=22.19.0 <25"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.1": "11.0.8"
+  }
+}

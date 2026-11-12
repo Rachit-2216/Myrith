@@ -1,0 +1,34 @@
+# Keep real financial records and credentials out of the future public repository.
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+out/
+coverage/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.myrith-backup
+personal-data/
+private-fixtures/
+local-vaults/
+*.pem
+*.pfx
+*.p12
+*.key
+*.log
+# Synthetic reviewed fixtures may be committed explicitly in later stages.
+.next/
+.vercel/
+*.tsbuildinfo
+test-results/
+playwright-report/
+local-qa/
+# Private engineering context remains local.
+/docs/
+/scripts/
+**/AGENTS.md
