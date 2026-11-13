@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/website"
+    "apps/website",
+    "apps/desktop"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @myrith/website",
@@ -11,7 +12,18 @@
     "start": "npm run start --workspace @myrith/website",
     "lint": "npm run lint --workspace @myrith/website",
     "typecheck": "npm run typecheck --workspace @myrith/website",
-    "test": "npm run test --workspace @myrith/website"
+    "test": "npm run test --workspace @myrith/website",
+    "dev:desktop": "npm run dev --workspace @myrith/desktop",
+    "typecheck:desktop": "npm run typecheck --workspace @myrith/desktop",
+    "lint:desktop": "npm run lint --workspace @myrith/desktop",
+    "test:desktop": "npm run test --workspace @myrith/desktop",
+    "test:desktop:e2e": "npm run test:e2e --workspace @myrith/desktop",
+    "build:desktop": "npm run build --workspace @myrith/desktop",
+    "build:desktop:renderer": "npm run build:renderer --workspace @myrith/desktop",
+    "package:desktop": "npm run package --workspace @myrith/desktop",
+    "make:desktop": "npm run make --workspace @myrith/desktop",
+    "clean:desktop": "npm run clean --workspace @myrith/desktop",
+    "inspect:desktop": "npm run inspect:package --workspace @myrith/desktop"
   },
   "engines": {
     "node": ">=22.19.0 <25"

@@ -32,3 +32,8 @@ local-qa/
 /docs/
 /scripts/
 **/AGENTS.md
+
+# Desktop bundles and unsigned local packages.
+apps/desktop/.vite/
+apps/desktop/out/
+apps/desktop/.cache/

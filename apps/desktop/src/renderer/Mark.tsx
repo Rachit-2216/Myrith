@@ -1,0 +1,19 @@
+export function Mark() {
+  return (
+    <svg
+      className="myrith-mark"
+      width="30"
+      height="32"
+      viewBox="0 0 30 32"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 27V6l12 12L27 6v21M3 6l12 5L27 6M9 27V18l6 6 6-6v9"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
