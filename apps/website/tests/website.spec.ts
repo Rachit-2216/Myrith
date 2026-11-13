@@ -450,20 +450,17 @@ test("scroll tour fits every desktop scene, reverses and yields to manual intera
           .getByRole("button", { name: "Close card details" })
           .click();
         await page.getByRole("button", { name: "Resume scroll tour" }).click();
+        await expect(tour).toHaveAttribute("data-tour-seeking", "false");
       }
     }
     await page
       .locator("#workspace")
       .getByRole("tab", { name: "Cards & Rewards", exact: true })
       .click();
-    await page.evaluate(() =>
-      window.scrollBy({ top: 300, behavior: "instant" }),
-    );
-    await expect(tour).toHaveAttribute("data-active-scene", "Cards & Rewards");
-    await page.getByRole("button", { name: "Resume scroll tour" }).click();
-    await expect(
-      page.getByRole("button", { name: "Resume scroll tour" }),
-    ).toHaveCount(0);
+    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+    await expect(tour).toHaveAttribute("data-tour-paused", "false");
+    await page.mouse.wheel(0, 600);
+    await expect(tour).toHaveAttribute("data-active-scene", "Trips & Goals");
     await page.getByRole("link", { name: "Skip tour", exact: true }).click();
     await expect(page).toHaveURL(/#connected$/);
   }
@@ -545,4 +542,118 @@ test("issuer-aware wallet opens, converts and returns keyboard focus", async ({
   await expect(
     wallet.getByRole("button", { name: "Axis ATLAS", exact: true }),
   ).toBeFocused();
+});
+
+test("hero tab navigation seeks its chapter and preserves native scroll continuity", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1536, height: 752 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const tour = page.locator(".hero-tour");
+  const app = page.locator("#workspace");
+  await expect(tour).toHaveAttribute("data-tour-enabled", "true");
+  for (const [module, next] of [
+    ["Investments", "Cards & Rewards"],
+    ["Banking", "Spending"],
+  ] as const) {
+    await app.getByRole("tab", { name: module, exact: true }).click();
+    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+    await expect(tour).toHaveAttribute("data-active-scene", module);
+    await expect(tour).toHaveAttribute("data-tour-paused", "false");
+    const physical = await tour.evaluate((el) =>
+      Math.floor(
+        ((scrollY - (el.getBoundingClientRect().top + scrollY)) /
+          (el.clientHeight - innerHeight)) *
+          6,
+      ),
+    );
+    expect(physical).toBe(module === "Investments" ? 3 : 1);
+    await page.mouse.wheel(0, 600);
+    await expect(tour).toHaveAttribute("data-active-scene", next);
+    await page.mouse.wheel(0, -600);
+    await expect(tour).toHaveAttribute("data-active-scene", module);
+  }
+  for (const [key, destination] of [
+    ["End", "Trips & Goals"],
+    ["Home", "Home"],
+  ] as const) {
+    await tour.evaluate((el) => {
+      const seen: string[] = [];
+      el.setAttribute("data-seek-trace", "[]");
+      const observer = new MutationObserver(() => {
+        const scene = el.getAttribute("data-active-scene")!;
+        if (seen.at(-1) !== scene) seen.push(scene);
+        el.setAttribute("data-seek-trace", JSON.stringify(seen));
+        if (el.getAttribute("data-tour-seeking") === "false")
+          observer.disconnect();
+      });
+      observer.observe(el, {
+        attributes: true,
+        attributeFilter: ["data-active-scene", "data-tour-seeking"],
+      });
+    });
+    await app.getByRole("tab", { selected: true }).press(key);
+    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+    await expect(tour).toHaveAttribute("data-active-scene", destination);
+    expect(JSON.parse((await tour.getAttribute("data-seek-trace"))!)).toEqual([
+      destination,
+    ]);
+  }
+  await app
+    .getByRole("tab", { name: "Cards & Rewards", exact: true })
+    .press("ArrowLeft");
+  await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+  await expect(tour).toHaveAttribute("data-active-scene", "Investments");
+  await app.getByRole("tab", { name: "Home", exact: true }).click();
+  await app.getByRole("tab", { name: "Cards & Rewards", exact: true }).click();
+  await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+  await expect(tour).toHaveAttribute("data-active-scene", "Cards & Rewards");
+  await app.getByRole("button", { name: "INFINIA", exact: true }).click();
+  await expect(tour).toHaveAttribute("data-tour-paused", "true");
+  await page.mouse.wheel(0, 600);
+  await expect(tour).toHaveAttribute("data-active-scene", "Trips & Goals");
+  await expect(tour).toHaveAttribute("data-tour-paused", "false");
+});
+
+test("allocation wheel and context permission stay tied to the selected records", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const investment = page.locator("#investments");
+  await investment.getByRole("button", { name: /Cash 20%/ }).click();
+  await expect(investment.locator(".orbit-readout")).toContainText("Cash");
+  await expect(investment.locator(".orbit-readout")).toContainText("3,28,000");
+  await expect(investment.locator(".holding-detail")).toContainText(
+    "Separate from your banking balances",
+  );
+  const privacy = page.locator("#privacy");
+  const control = privacy.getByRole("switch", {
+    name: "Allow trip context for Tywin",
+  });
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  await expect(privacy.locator(".boundary-context")).toContainText(
+    "No context shared",
+  );
+  await control.click();
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await expect(privacy.locator(".boundary-context")).toContainText(
+    "Only this trip context is allowed",
+  );
+  const result = await new AxeBuilder({ page })
+    .include("#privacy")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    result.violations,
+    JSON.stringify(
+      result.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+    ),
+  ).toEqual([]);
+  await control.press("Space");
+  await expect(control).toHaveAttribute("aria-checked", "false");
 });

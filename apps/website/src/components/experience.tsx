@@ -2,15 +2,7 @@
 import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  m as motion,
-  useReducedMotion,
-  useSpring,
-  useScroll,
-  useTransform,
-  useMotionValueEvent,
-} from "motion/react";
+import { AnimatePresence, m as motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown,
   ArrowDownLeft,
@@ -51,7 +43,9 @@ import { useFinances } from "./financial-context";
 import { CardWallet as RewardsView } from "./card-wallet";
 import { ScrollConvergence as ConnectedRecords } from "./scroll-convergence";
 import { AnimatedAmount, WordReveal } from "./motion-ui";
-import { sceneAtProgress, type WorkspaceModule } from "@/lib/scroll-tour";
+import { type WorkspaceModule } from "@/lib/scroll-tour";
+import { useWorkspaceTour } from "./use-workspace-tour";
+import { AllocationOrbit } from "./allocation-orbit";
 export { RewardsView, ConnectedRecords };
 const modules = [
   { name: "Home", icon: Home },
@@ -118,47 +112,18 @@ function Morph({ phrase }: { phrase?: string }) {
   );
 }
 export function HeroExperience() {
-  const target = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<Module>("Home");
-  const [enabled, setEnabled] = useState(false);
-  const [manual, setManual] = useState(false);
-  const enabledRef = useRef(false);
-  const manualRef = useRef(false);
-  const { scrollYProgress } = useScroll({
+  const {
     target,
-    offset: ["start start", "end end"],
-  });
-  const progress = useSpring(scrollYProgress, { stiffness: 170, damping: 32 });
-  const y = useTransform(progress, [0, 1], [0, 90]);
-  useEffect(() => {
-    const query = window.matchMedia(
-      "(min-width:1200px) and (min-height:740px) and (prefers-reduced-motion:no-preference)",
-    );
-    const update = () => {
-      enabledRef.current = query.matches;
-      setEnabled(query.matches);
-    };
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  useMotionValueEvent(scrollYProgress, "change", (value) => {
-    if (enabledRef.current && !manualRef.current)
-      setActive(sceneAtProgress(value));
-  });
-  const pause = () => {
-    manualRef.current = true;
-    setManual(true);
-  };
-  const select = (module: Module) => {
-    pause();
-    setActive(module);
-  };
-  const resume = () => {
-    manualRef.current = false;
-    setManual(false);
-    setActive(sceneAtProgress(scrollYProgress.get()));
-  };
+    active,
+    enabled,
+    manual,
+    seeking,
+    progress,
+    y,
+    select,
+    pause,
+    resume,
+  } = useWorkspaceTour();
   const captions: Record<Module, string> = {
     Home: "A source behind every number.",
     Banking: "Accounts, deposits and ownership. In one clear view.",
@@ -173,6 +138,8 @@ export function HeroExperience() {
       className={`hero-tour ${enabled ? "tour-enabled" : ""}`}
       data-tour-enabled={enabled}
       data-active-scene={active}
+      data-tour-seeking={seeking}
+      data-tour-paused={manual}
     >
       <section className="hero section-wrap">
         <motion.div className="hero-filament" style={{ y }} aria-hidden="true">
@@ -242,12 +209,14 @@ export function HeroExperience() {
           transition={{ duration: 0.9 }}
           onPointerDownCapture={(e) => {
             if (
+              !(e.target as Element).closest('[role="tab"]') &&
               (e.target as Element).closest("button,input,select,.wallet-card")
             )
               pause();
           }}
           onFocusCapture={(e) => {
             if (
+              !(e.target as Element).closest('[role="tab"]') &&
               (e.target as Element).closest("button,input,select,.wallet-card")
             )
               pause();
@@ -816,12 +785,23 @@ export function StatementReview({ compact = false }: { compact?: boolean }) {
             onClick={() => setStage(i)}
           >
             <span>{i + 1}</span>
-            {name}
+            <b>{name}</b>
+            {!compact && (
+              <small>
+                {
+                  [
+                    "Bring the month together.",
+                    "Separate purchases from movements.",
+                    "A clear view of what you spent.",
+                  ][i]
+                }
+              </small>
+            )}
           </button>
         ))}
       </div>
       <div className="statement-content">
-        <div className="statement-main">
+        <div className="statement-main" key={stage}>
           {stage === 0 ? (
             <>
               <div className="document-tile">
@@ -930,12 +910,14 @@ export function StatementReview({ compact = false }: { compact?: boolean }) {
                       <b>{formatINR(s.amount)}</b>
                       <div>
                         <motion.span
-                          initial={{ width: 0 }}
-                          whileInView={{
-                            width: `${(s.amount / 12500) * 100}%`,
-                          }}
+                          initial={{ scaleX: 0 }}
+                          whileInView={{ scaleX: 1 }}
                           viewport={{ once: true }}
-                          style={{ background: allocation[i].color }}
+                          style={{
+                            background: allocation[i].color,
+                            width: `${(s.amount / 12500) * 100}%`,
+                            transformOrigin: "left",
+                          }}
                         />
                       </div>
                     </div>
@@ -977,6 +959,7 @@ export function InvestmentView({ compact = false }: { compact?: boolean }) {
   const [asset, setAsset] = useState(0);
   return (
     <div className={`investment-view ${cx(compact, "compact")}`}>
+      {!compact && <AllocationOrbit asset={asset} />}
       <div className="panel chart-panel">
         <div className="panel-heading">
           <span>Portfolio over time</span>

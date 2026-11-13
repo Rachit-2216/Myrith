@@ -1,0 +1,898 @@
+.workflow-tabs b {
+  font: inherit;
+}
+.statement-view:not(.compact) {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 30px;
+  padding: 30px;
+}
+.statement-view:not(.compact) .workflow-tabs {
+  flex-direction: column;
+  gap: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  margin: 0;
+  padding-right: 22px;
+}
+.statement-view:not(.compact) .workflow-tabs button {
+  display: grid;
+  grid-template-columns: 25px 1fr;
+  align-content: center;
+  gap: 8px 10px;
+  padding: 18px 8px;
+  min-height: 108px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.statement-view:not(.compact) .workflow-tabs button:last-child {
+  border-bottom: 0;
+}
+.statement-view:not(.compact) .workflow-tabs button > span {
+  background: none;
+  border: 0;
+  color: var(--jade);
+  font-size: 20px;
+  font-weight: 500;
+}
+.statement-view:not(.compact) .workflow-tabs button b {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.statement-view:not(.compact) .workflow-tabs button small {
+  grid-column: 2;
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.statement-view:not(.compact) .workflow-tabs button[aria-pressed="true"]:after {
+  left: -8px;
+  top: 22px;
+  bottom: 22px;
+  right: auto;
+  width: 2px;
+  height: auto;
+  background: var(--coral);
+}
+.statement-view:not(.compact) .statement-content {
+  grid-template-columns: minmax(0, 1.65fr) minmax(220px, 1fr);
+  gap: 30px;
+  align-items: stretch;
+}
+.statement-view:not(.compact) .statement-main {
+  min-width: 0;
+  padding-top: 12px;
+}
+.statement-view:not(.compact) .review-row {
+  padding-block: 21px;
+  animation: ledgerArrival 0.45s both;
+}
+.statement-view:not(.compact) .review-row:nth-child(3) {
+  animation-delay: 0.07s;
+}
+.statement-view:not(.compact) .review-row:nth-child(4) {
+  animation-delay: 0.14s;
+}
+.statement-view:not(.compact) .statement-summary {
+  border-radius: 0 12px 12px 12px;
+  background: linear-gradient(145deg, #34483e, #2c3733);
+  padding: 24px;
+  position: relative;
+}
+.statement-view:not(.compact) .statement-summary:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--jade) 0 12px,
+    transparent 12px 18px
+  );
+}
+.statement-view:not(.compact) .statement-summary > strong {
+  font-size: 42px;
+  letter-spacing: -0.055em;
+}
+.statement-view:not(.compact) .statement-summary .summary-line {
+  border-bottom: 1px dashed #8fae9c40;
+  padding-block: 13px;
+}
+.statement-view:not(.compact) .statement-file {
+  background: linear-gradient(135deg, #34403d, #283034);
+  box-shadow:
+    0 7px 0 -4px #5a6b6255,
+    0 14px 0 -8px #5a6b6233;
+  margin-bottom: 15px;
+}
+.statement-view:not(.compact) .spend-bars > div {
+  animation: ledgerArrival 0.4s both;
+}
+@keyframes ledgerArrival {
+  from {
+    opacity: 0.5;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.investment-view:not(.compact) {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px 24px;
+  padding: 20px;
+  align-items: start;
+}
+.portfolio-observatory {
+  grid-row: 1/3;
+  align-self: stretch;
+  background:
+    radial-gradient(ellipse at 50% 46%, #8fae9c0d, transparent 65%), #252d30;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 21px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.observatory-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.observatory-heading .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.observatory-heading .micro {
+  font-size: 8px;
+  white-space: nowrap;
+}
+.allocation-orbit {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  aspect-ratio: 1;
+  margin: auto;
+  color: var(--jade);
+}
+.allocation-orbit > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.orbit-readout {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 59%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  animation: orbitReadout 0.4s both;
+}
+.orbit-readout > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--porcelain);
+}
+.orbit-readout i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.orbit-readout strong {
+  display: block;
+  color: var(--porcelain);
+  font-size: clamp(25px, 2.4vw, 37px);
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  margin: 7px 0;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-readout small {
+  font-size: 9px;
+  color: var(--muted);
+}
+.orbit-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.orbit-axis-top {
+  top: 12%;
+}
+.orbit-axis-bottom {
+  bottom: 12%;
+}
+.observatory-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.7;
+  padding-top: 8px;
+}
+.observatory-note svg {
+  flex-shrink: 0;
+  color: var(--jade);
+}
+.investment-view:not(.compact) > .chart-panel {
+  padding: 12px;
+  margin: 0;
+}
+.investment-view:not(.compact) .history-chart svg {
+  height: 96px;
+  max-height: 96px;
+}
+.investment-view:not(.compact) .chart-readout strong {
+  font-size: 27px;
+}
+.investment-view:not(.compact) .holdings {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.investment-view:not(.compact) .holdings > .panel-heading,
+.investment-view:not(.compact) .holdings > .holding-detail {
+  grid-column: 1/-1;
+}
+.investment-view:not(.compact) .holdings > .panel-heading {
+  margin-bottom: 5px;
+}
+.investment-view:not(.compact) .allocation-strip {
+  display: none;
+}
+.investment-view:not(.compact) .holding-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 10px 8px;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  background: #252d30;
+}
+.investment-view:not(.compact) .holding-row.selected {
+  background: #34463c;
+  border-color: #8fae9c88;
+}
+.investment-view:not(.compact) .holding-row > span:nth-child(2) {
+  flex: 1;
+}
+.investment-view:not(.compact) .holding-row small {
+  margin-left: 0;
+}
+.investment-view:not(.compact) .holding-row strong {
+  min-width: 0;
+  font-size: 11px;
+  text-align: right;
+  padding-left: 0;
+}
+.investment-view:not(.compact) .holding-detail {
+  margin-top: 7px;
+  min-height: 36px;
+}
+@media (min-width: 1101px) and (max-height: 850px) {
+  .investment-view:not(.compact) .history-chart svg {
+    height: 80px;
+    max-height: 80px;
+  }
+  .investment-view:not(.compact) .chart-readout strong {
+    line-height: 1.2;
+  }
+  .investment-view:not(.compact) .chart-months button {
+    min-height: 30px;
+  }
+  .investment-view:not(.compact) > .chart-panel {
+    padding: 10px;
+  }
+  .investment-view:not(.compact) > .chart-panel > .panel-heading {
+    margin-bottom: 8px;
+  }
+  .allocation-orbit {
+    max-width: 300px;
+  }
+  .orbit-readout strong {
+    font-size: 29px;
+  }
+}
+@keyframes orbitReadout {
+  from {
+    opacity: 0.25;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.wallet-record-face {
+  background:
+    radial-gradient(ellipse at 15% 0%, #b1c8bb38, transparent 60%),
+    linear-gradient(130deg, #41584c 0%, #273b32 45%, #354a3d 80%, #526b59);
+  border-color: #91ac9d;
+  box-shadow:
+    inset 0 1px 1px #edf1ed88,
+    inset 0 -1px 2px #101918cc,
+    0 12px 25px #10191a88;
+}
+.wallet-card-coral .wallet-record-face {
+  background:
+    radial-gradient(ellipse at 90% 15%, #e79a942d, transparent 65%),
+    linear-gradient(125deg, #737070, #3e4143 45%, #5d5b5d 78%, #a69b98);
+  border-color: #b5a6a2;
+}
+.wallet-record-face:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    12deg,
+    transparent 0 1px,
+    #f8f7f409 1px 2px,
+    transparent 2px 4px
+  );
+  opacity: 0.35;
+  pointer-events: none;
+}
+.wallet-record-face:after {
+  width: 130%;
+  height: 160%;
+  border: 0;
+  border-radius: 0;
+  right: -100%;
+  top: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    #f8f7f433 48%,
+    transparent 58%
+  );
+  transform: rotate(8deg);
+  transition:
+    transform 0.8s,
+    right 0.8s;
+}
+.wallet-card:hover .wallet-record-face:after {
+  right: -30%;
+  transform: rotate(-12deg);
+}
+.wallet-engraving {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 0.55px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+.wallet-card-coral .wallet-engraving {
+  stroke-width: 0.4px;
+  opacity: 0.45;
+}
+.wallet-record-name {
+  text-shadow:
+    0 1px 1px #10191a,
+    0 -1px 0 #f8f7f433;
+  padding-right: 24px;
+}
+.wallet-chip {
+  position: absolute;
+  right: 21px;
+  top: 46%;
+  width: 25px;
+  height: 21px;
+  border: 1px solid #edf1ed99;
+  border-radius: 4px;
+  background: linear-gradient(120deg, #8fae9c88, #edf1ed33, #8fae9c99);
+  display: flex;
+  gap: 0;
+  overflow: clip;
+}
+.wallet-chip i {
+  flex: 1;
+  border-right: 1px solid #252b3066;
+  border-top: 1px solid #edf1ed55;
+  margin-top: 6px;
+  height: 8px;
+}
+.wallet-chip i:last-child {
+  border-right: 0;
+}
+.compact-wallet .wallet-chip {
+  width: 21px;
+  height: 17px;
+  right: 15px;
+}
+.wallet-card-coral .wallet-record-name {
+  max-width: 180px;
+}
+
+.privacy-boundary {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 25px 0;
+  background: #252d30;
+  overflow: clip;
+}
+.privacy-story {
+  padding-top: 62px;
+}
+.boundary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 17px 24px;
+}
+.boundary-toolbar .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+}
+.boundary-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.boundary-status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--jade);
+}
+.boundary-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+  align-items: stretch;
+  padding: 28px;
+}
+.boundary-vault,
+.boundary-assistant {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 250px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(145deg, #303b36, #283034);
+}
+.boundary-vault > svg,
+.boundary-assistant > svg {
+  color: var(--jade);
+  margin-bottom: 18px;
+}
+.boundary-vault .micro,
+.boundary-assistant .micro {
+  font-size: 9px;
+  color: var(--muted);
+}
+.boundary-vault h3,
+.boundary-assistant h3 {
+  font-size: 23px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  margin: 6px 0 20px;
+}
+.vault-records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vault-records span {
+  border: 1px solid #8fae9c55;
+  padding: 7px 9px;
+  border-radius: 4px;
+  color: var(--mist);
+  font-size: 10px;
+}
+.boundary-vault p {
+  margin-top: 18px;
+  font-size: 11px;
+  line-height: 1.8;
+  max-width: 260px;
+}
+.boundary-assistant {
+  background: #292f33;
+}
+.boundary-assistant > svg {
+  color: var(--coral);
+}
+.boundary-context {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.boundary-context > svg {
+  color: var(--muted);
+}
+.boundary-context strong {
+  font-size: 18px;
+  font-weight: 500;
+}
+.boundary-context small,
+.boundary-context > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.boundary-gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.gate-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  min-width: 130px;
+  padding: 18px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--graphite);
+  position: relative;
+  z-index: 1;
+}
+.gate-toggle > svg {
+  color: var(--jade);
+}
+.gate-toggle > span {
+  font-size: 12px;
+}
+.gate-toggle small {
+  font-size: 9px;
+  color: var(--muted);
+}
+.gate-toggle button {
+  width: 54px;
+  min-height: 34px;
+  padding: 5px;
+  border: 1px solid var(--control);
+  border-radius: 25px;
+  background: #3c4549;
+  display: flex;
+  align-items: center;
+}
+.gate-toggle button i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mist);
+  transition: transform 0.3s;
+}
+.gate-toggle button[aria-checked="true"] {
+  background: var(--deep-jade);
+  border-color: var(--jade);
+}
+.gate-toggle button[aria-checked="true"] i {
+  transform: translateX(19px);
+}
+.gate-wire {
+  height: 1px;
+  background: #76837b77;
+  flex: 1;
+  position: relative;
+}
+.gate-wire svg {
+  position: absolute;
+  right: -4px;
+  top: -7px;
+  color: var(--muted);
+}
+.gate-wire i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  left: 0;
+  top: -2px;
+  background: var(--jade);
+  opacity: 0;
+}
+.context-allowed .gate-wire {
+  background: var(--jade);
+}
+.context-allowed .gate-wire i {
+  animation: gatePass 0.9s ease-out both;
+}
+.context-allowed .boundary-context {
+  background: #30463b;
+  border-color: #8fae9c99;
+}
+.context-allowed .boundary-context strong {
+  font-size: 25px;
+}
+.boundary-caption {
+  border-top: 1px solid var(--line);
+  padding: 17px 24px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.boundary-caption svg {
+  color: var(--jade);
+  flex-shrink: 0;
+}
+.boundary-caption p {
+  font-size: 11px;
+  line-height: 1.8;
+}
+@keyframes gatePass {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    left: 85%;
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .statement-view:not(.compact) {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 24px;
+  }
+  .statement-view:not(.compact) .workflow-tabs {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0;
+    gap: 15px;
+  }
+  .statement-view:not(.compact) .workflow-tabs button {
+    flex: 1;
+    min-height: 98px;
+    border-bottom: 0;
+    padding: 12px 8px;
+  }
+  .statement-view:not(.compact)
+    .workflow-tabs
+    button[aria-pressed="true"]:after {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    height: 2px;
+    top: auto;
+    bottom: -1px;
+  }
+  .investment-view:not(.compact) {
+    gap: 18px;
+    padding: 22px;
+  }
+  .portfolio-observatory {
+    padding: 15px;
+  }
+  .observatory-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .orbit-readout strong {
+    font-size: 28px;
+  }
+  .boundary-diagram {
+    grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+    padding: 20px;
+  }
+  .boundary-vault,
+  .boundary-assistant {
+    padding: 20px;
+  }
+  .boundary-vault h3,
+  .boundary-assistant h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .statement-view:not(.compact) {
+    padding: 16px;
+    gap: 16px;
+  }
+  .statement-view:not(.compact) .workflow-tabs {
+    gap: 8px;
+  }
+  .statement-view:not(.compact) .workflow-tabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 6px 3px 15px;
+    min-height: 105px;
+  }
+  .statement-view:not(.compact) .workflow-tabs button > span {
+    justify-content: flex-start;
+    font-size: 20px;
+  }
+  .statement-view:not(.compact) .workflow-tabs button b {
+    font-size: 11px;
+  }
+  .statement-view:not(.compact) .workflow-tabs button small {
+    display: none;
+  }
+  .statement-view:not(.compact) .statement-content {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .statement-view:not(.compact) .review-row {
+    padding-block: 17px;
+  }
+  .statement-view:not(.compact) .statement-summary {
+    padding: 22px;
+  }
+  .statement-view:not(.compact) .statement-summary > strong {
+    font-size: 38px;
+  }
+  .investment-view:not(.compact) {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    gap: 18px;
+  }
+  .portfolio-observatory {
+    width: 100%;
+    padding: 17px 10px;
+  }
+  .observatory-heading {
+    flex-direction: row;
+    padding-inline: 7px;
+    gap: 10px;
+  }
+  .observatory-heading .eyebrow {
+    font-size: 8px;
+  }
+  .allocation-orbit {
+    max-width: 310px;
+  }
+  .orbit-readout strong {
+    font-size: 29px;
+  }
+  .orbit-readout > span {
+    font-size: 11px;
+  }
+  .observatory-note {
+    font-size: 10px;
+    text-align: center;
+    padding-inline: 5px;
+  }
+  .investment-view:not(.compact) > .chart-panel {
+    width: 100%;
+    padding: 15px;
+  }
+  .investment-view:not(.compact) .holdings {
+    width: 100%;
+    gap: 8px;
+  }
+  .investment-view:not(.compact) .holding-row {
+    flex-wrap: wrap;
+    padding: 11px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .investment-view:not(.compact) .holding-row strong {
+    flex-basis: calc(100% - 21px);
+    text-align: left;
+    padding-left: 0;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .investment-view:not(.compact) .holding-row small {
+    font-size: 10px;
+  }
+  .investment-view:not(.compact) .holding-detail {
+    min-height: 0;
+  }
+  .wallet-record-face:after {
+    display: none;
+  }
+  .boundary-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px;
+  }
+  .boundary-diagram {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+  }
+  .boundary-vault,
+  .boundary-assistant {
+    min-height: 0;
+    padding: 22px;
+  }
+  .boundary-vault h3,
+  .boundary-assistant h3 {
+    font-size: 23px;
+  }
+  .boundary-vault > svg,
+  .boundary-assistant > svg {
+    margin-bottom: 14px;
+  }
+  .boundary-gate {
+    padding: 20px 0;
+    position: relative;
+  }
+  .boundary-gate:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed var(--jade);
+  }
+  .gate-wire {
+    display: none;
+  }
+  .gate-toggle {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px;
+  }
+  .gate-toggle small {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .boundary-caption {
+    padding: 17px;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .statement-view:not(.compact) .review-row,
+  .statement-view:not(.compact) .spend-bars > div,
+  .orbit-readout,
+  .gate-wire i {
+    animation: none !important;
+  }
+  .wallet-record-face:after {
+    display: none;
+  }
+  .gate-toggle button i {
+    transition: none;
+  }
+}

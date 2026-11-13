@@ -125,6 +125,44 @@ export function CardWallet({ compact = false }: { compact?: boolean }) {
                   />
                 ) : (
                   <div className="wallet-record-face">
+                    <svg
+                      className="wallet-engraving"
+                      viewBox="0 0 320 180"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      {item.id === "atlas" ? (
+                        <>
+                          {Array.from({ length: 8 }, (_, n) => (
+                            <path
+                              key={n}
+                              d={`M${-60 + n * 18},200 Q${130 + n * 7},${-20 + n * 9} 360,${20 + n * 17}`}
+                            />
+                          ))}
+                          <circle cx="258" cy="40" r="60" />
+                          <path d="M258 -20V100M198 40H318" />
+                        </>
+                      ) : (
+                        <>
+                          {Array.from({ length: 9 }, (_, n) => (
+                            <ellipse
+                              key={n}
+                              cx="245"
+                              cy="83"
+                              rx={35 + n * 12}
+                              ry={55 + n * 11}
+                              transform={`rotate(${n * 8} 245 83)`}
+                            />
+                          ))}
+                          <circle cx="245" cy="83" r="37" />
+                        </>
+                      )}
+                    </svg>
+                    <span className="wallet-chip" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                     <div className="wallet-issuer">
                       <CreditCard size={20} />
                       <span>{item.issuer}</span>

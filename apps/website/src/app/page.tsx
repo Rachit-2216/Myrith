@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PrivacyBoundary } from "@/components/privacy-boundary";
 import {
   ArrowRight,
   Fingerprint,
@@ -161,32 +162,7 @@ export default function Home() {
               to involve.
             </p>
           </div>
-          <div className="privacy-grid">
-            <article>
-              <Fingerprint />
-              <h3>A home for your records</h3>
-              <p>
-                A local vault for your financial world, with backups and
-                recovery under your control.
-              </p>
-            </article>
-            <article>
-              <GitBranch />
-              <h3>Connections with context</h3>
-              <p>
-                Source dates and ownership stay visible. External services have
-                a defined purpose and scope.
-              </p>
-            </article>
-            <article>
-              <ShieldCheck />
-              <h3>Permission before action</h3>
-              <p>
-                Review proposed changes. Choose what an assistant can see and
-                which provider handles a request.
-              </p>
-            </article>
-          </div>
+          <PrivacyBoundary />
           <Link href="/privacy" className="text-link">
             Read the privacy approach <ArrowRight size={15} />
           </Link>
