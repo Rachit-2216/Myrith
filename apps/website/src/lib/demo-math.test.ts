@@ -6,12 +6,48 @@ import {
   trip,
   hypotheticalValue,
   canDownload,
+  balances,
+  monthlySpend,
+  travelRedemption,
 } from "./demo-math.ts";
 test("fictional transfers calculate units, reject invalid inputs", () => {
   assert.equal(transferPoints(3000, 2, 1), 6000);
   assert.equal(transferPoints(3000, 1, 1), 3000);
   assert.throws(() => transferPoints(-1, 2, 1));
   assert.throws(() => transferPoints(3000, 1, 0));
+});
+test("balances, exclusions and redemption caps reconcile", () => {
+  assert.equal(
+    balances.banking +
+      balances.investments +
+      balances.other -
+      balances.liabilities,
+    2480000,
+  );
+  assert.equal(monthlySpend, 42850);
+  assert.deepEqual(travelRedemption(3000, 500000), {
+    usedPoints: 3000,
+    remainingPoints: 0,
+    valuePaise: 300000,
+    payablePaise: 200000,
+    cashbackPaise: 90000,
+    cashbackEligible: true,
+  });
+  assert.deepEqual(travelRedemption(9000, 500000), {
+    usedPoints: 3500,
+    remainingPoints: 5500,
+    valuePaise: 350000,
+    payablePaise: 150000,
+    cashbackPaise: 270000,
+    cashbackEligible: true,
+  });
+  assert.equal(travelRedemption(1000, 10001).usedPoints, 70);
+  assert.equal(travelRedemption(1000, 500000).cashbackEligible, false);
+  assert.equal(travelRedemption(100000, 500000).cashbackPaise, 1500000);
+  assert.throws(() => travelRedemption(NaN, 500000));
+  assert.throws(() => travelRedemption(3000.5, 500000));
+  assert.throws(() => travelRedemption(150001, 500000));
+  assert.throws(() => travelRedemption(1000, -1));
 });
 test("synthetic portfolio shares and values reconcile", () => {
   assert.equal(

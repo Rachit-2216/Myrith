@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [50, 75] },
   experimental: { optimizePackageImports: ["lucide-react"] },
   async headers() {
     return [

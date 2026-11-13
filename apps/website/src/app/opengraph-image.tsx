@@ -1,14 +1,13 @@
 import { ImageResponse } from "next/og";
-export const alt =
-  "MYRITH — Wisdom in every number. Local-first desktop finance, in development.";
+export const alt = "MYRITH — Your financial life. Connected.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function Image() {
   return new ImageResponse(
     <div
       style={{
-        background: "#0a1413",
-        color: "#f1ede3",
+        background: "#252b30",
+        color: "#f8f7f4",
         width: "100%",
         height: "100%",
         padding: 70,
@@ -26,8 +25,8 @@ export default function Image() {
         }}
       >
         <span>MYRITH</span>
-        <span style={{ color: "#d8ba7e", fontSize: 16 }}>
-          DESKTOP IN DEVELOPMENT
+        <span style={{ color: "#e79a94", fontSize: 16 }}>
+          PERSONAL FINANCE, CONNECTED
         </span>
       </div>
       <div
@@ -38,19 +37,19 @@ export default function Image() {
           letterSpacing: -4,
         }}
       >
-        <span>Your financial world.</span>
-        <span style={{ color: "#d8ba7e" }}>A clearer perspective.</span>
+        <span>Your financial life.</span>
+        <span style={{ color: "#e79a94" }}>Connected.</span>
       </div>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
           fontSize: 23,
-          color: "#b4c2b9",
+          color: "#8fae9c",
         }}
       >
         <span>Wisdom in every number.</span>
-        <span>Local-first. Yours by design.</span>
+        <span>Accounts. Investments. Rewards. Plans.</span>
       </div>
     </div>,
     size,

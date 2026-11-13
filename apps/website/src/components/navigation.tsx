@@ -5,18 +5,12 @@ import { useRef, useState } from "react";
 import { AnimatePresence, m as motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Mark } from "./brand";
-import { site } from "@/content/product";
-
 export function Navigation() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const trigger = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpen(false);
-    trigger.current?.focus();
-  };
   const links = [
-    ["Product", "/#product"],
+    ["Product", "/#workspace"],
     ["Features", "/features"],
     ["Tywin", "/#tywin"],
     ["Privacy", "/privacy"],
@@ -25,7 +19,10 @@ export function Navigation() {
     <header
       className="site-header"
       onKeyDown={(e) => {
-        if (e.key === "Escape" && open) close();
+        if (e.key === "Escape" && open) {
+          setOpen(false);
+          trigger.current?.focus();
+        }
       }}
     >
       <div className="nav-wrap">
@@ -45,24 +42,15 @@ export function Navigation() {
           ))}
         </nav>
         <div className="nav-actions">
-          <a
-            href={site.repository}
-            target="_blank"
-            rel="noreferrer"
-            className="repo-link"
-            aria-label="GitHub repository (currently private, opens in new tab)"
-          >
-            GitHub <ArrowUpRight size={14} />
-          </a>
-          <Link className="button button-small" href="/download">
-            Release status <ArrowUpRight size={14} />
+          <Link className="button" href="/#workspace">
+            Explore the workspace <ArrowUpRight size={14} />
           </Link>
           <button
+            ref={trigger}
             className="menu-toggle icon-button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            ref={trigger}
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : <Menu />}
@@ -75,23 +63,18 @@ export function Navigation() {
             id="mobile-menu"
             className="mobile-nav"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") close();
-            }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
           >
-            {[
-              ...links,
-              ["Documentation", "/docs"],
-              ["Changelog", "/changelog"],
-            ].map(([label, href]) => (
-              <Link key={label} href={href} onClick={() => setOpen(false)}>
-                {label}
-                <ArrowUpRight size={18} />
-              </Link>
-            ))}
+            {[...links, ["User guide", "/docs"], ["Updates", "/changelog"]].map(
+              ([label, href]) => (
+                <Link key={label} href={href} onClick={() => setOpen(false)}>
+                  {label}
+                  <ArrowUpRight size={16} />
+                </Link>
+              ),
+            )}
           </motion.nav>
         )}
       </AnimatePresence>

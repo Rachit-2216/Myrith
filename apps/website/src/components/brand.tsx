@@ -17,15 +17,3 @@ export function Mark({ className = "" }: { className?: string }) {
     </svg>
   );
 }
-export function Concept({
-  children = "Interactive concept · synthetic data",
-}: {
-  children?: React.ReactNode;
-}) {
-  return (
-    <span className="concept-label">
-      <span aria-hidden="true">◈</span>
-      {children}
-    </span>
-  );
-}

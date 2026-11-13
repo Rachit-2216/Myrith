@@ -1,116 +1,79 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Closing } from "@/components/experience";
 export const metadata: Metadata = {
-  title: "Privacy by design",
+  title: "Privacy and ownership",
   description:
-    "The MYRITH website collects no financial uploads or AI prompts. Learn the intended local-first desktop privacy and optional external processing boundaries.",
+    "Understand the MYRITH privacy approach, optional external processing and how this website handles interactions.",
   alternates: { canonical: "/privacy" },
 };
 export default function Privacy() {
   return (
     <>
       <section className="inner-hero section-wrap">
-        <p className="eyebrow">PRIVACY / CLEAR BOUNDARIES</p>
+        <p className="eyebrow">PRIVACY & OWNERSHIP</p>
         <h1>
-          Local is a location.
+          Your records.
           <br />
-          <em>Control is a design choice.</em>
+          <span>Your boundaries.</span>
         </h1>
         <p className="lead">
-          We want you to know where information lives, where it goes, and what
-          is still being built.
+          Personal finance deserves clear ownership and deliberate permissions.
+          Here is how that principle shapes the experience.
         </p>
       </section>
-      <div className="prose-layout section-wrap">
-        <nav className="docs-toc" aria-label="Privacy sections">
-          <a href="#website">This website</a>
-          <a href="#desktop">Planned desktop</a>
-          <a href="#external">External processing</a>
-          <a href="#limits">Honest limitations</a>
-        </nav>
-        <div className="prose">
-          <section id="website">
-            <h2>On this website.</h2>
-            <p>
-              The interactive previews run locally with fixed synthetic
-              examples. There is no financial upload, account-connection flow,
-              live AI chat, advertising tracker, analytics SDK or MYRITH account
-              form. Inputs such as the fictional points preset or hypothetical
-              duration are temporary browser state; they are not sent to a
-              financial or model API.
-            </p>
-            <p>
-              Vercel hosts the site and may process ordinary technical request
-              information such as IP address and user-agent for delivery and
-              infrastructure security. This is different from a promise that
-              visiting any website creates no server logs. External links such
-              as GitHub have their own policies.
-            </p>
-            <p>
-              No browser-local financial profile, cookies or demo-input
-              persistence is implemented. The repository is currently private;
-              access is controlled by GitHub.
-            </p>
-          </section>
-          <section id="desktop">
-            <h2>In the planned desktop application.</h2>
-            <p>
-              Personal financial records are designed to live in a protected
-              local vault. Demo and Personal workspaces will be separate.
-              Explicit ownership and visibility grants will control household
-              access; membership alone must not expose another adult’s private
-              account.
-            </p>
-            <p>
-              Credential handles remain in trusted native services. The UI and
-              AI model won’t receive arbitrary database, filesystem or
-              credential access. Encrypted backups, recovery and migration
-              safety must pass implementation tests before Personal Mode is
-              available.
-            </p>
-          </section>
-          <section id="external">
-            <h2>When you choose an external capability.</h2>
-            <p>
-              Authorized financial connectors retrieve selected account
-              evidence. Optional cloud models process context that you
-              authorize. The destination, scope and data fields must be
-              disclosed. Neither connection is required to explore this site.
-            </p>
-            <p>
-              A compatible local model can avoid cloud inference, but external
-              research or broker tools still involve their respective services.
-              Provider terms, retention and permissions differ; no blanket
-              “everything stays offline” claim is made.
-            </p>
-          </section>
-          <section id="limits">
-            <h2>What design intent cannot promise.</h2>
-            <p>
-              No security audit, cryptographic certification, bank endorsement
-              or regulatory approval is claimed. The desktop implementation is
-              still ahead. Device compromise, lost keys, exported plaintext and
-              external provider retention have limits that software branding
-              cannot erase.
-            </p>
-            <p>
-              MYRITH is not presented as an authorized investment adviser,
-              trading platform or payment service. Product and provider
-              availability will be stated explicitly as capabilities become
-              available.
-            </p>
-            <div className="docs-callout">
-              This page describes current website behavior and the intended
-              desktop architecture as of 12 November 2026. It must be updated
-              when actual data flows or features change.
-            </div>
-            <p>
-              Continue with the <Link href="/docs">architecture notes</Link> or{" "}
-              <Link href="/changelog">development changelog</Link>.
-            </p>
-          </section>
-        </div>
+      <div className="prose page-content section-wrap">
+        <section>
+          <h2>A local home for financial records.</h2>
+          <p>
+            The product’s storage model centers on a local financial vault,
+            explicit backups and user-controlled recovery. Local ownership does
+            not imply that every optional service works offline.
+          </p>
+        </section>
+        <section>
+          <h2>External services have a scope.</h2>
+          <p>
+            Authorized account connections and cloud AI require external
+            processing. Provider access, data scope and the purpose of a request
+            should be visible before use. Local models offer a different
+            processing route where supported.
+          </p>
+        </section>
+        <section>
+          <h2>Intelligence is a choice.</h2>
+          <p>
+            Tywin is optional. Review the records behind an answer and approve
+            proposed record changes before they take effect. Approval of one
+            proposal is not blanket permission for unrelated actions.
+          </p>
+        </section>
+        <section>
+          <h2>What this website handles.</h2>
+          <p>
+            The interactive controls on this site run in your browser. They do
+            not upload financial files, connect bank accounts, create accounts,
+            initiate payments or call an AI model. Interactive selections reset
+            when you reload.
+          </p>
+          <p>
+            The site has no analytics or advertising scripts installed. Hosting
+            providers process ordinary request information, including network
+            addresses and access logs, to serve and protect the website. Fonts
+            and media are served through the site. Following an external link
+            takes you to that service’s privacy terms.
+          </p>
+        </section>
+        <section>
+          <h2>Understand the limits.</h2>
+          <p>
+            This page explains the product approach and the website’s behavior.
+            It makes no certification, bank partnership or absolute security
+            guarantee. Financial calculations and card comparisons require their
+            stated assumptions and issuer conditions.
+          </p>
+        </section>
       </div>
+      <Closing />
     </>
   );
 }

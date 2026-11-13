@@ -4,28 +4,16 @@ import "./globals.css";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion-provider";
+import { FinancialProvider } from "@/components/financial-context";
 import { site } from "@/content/product";
 const origin = process.env.NEXT_PUBLIC_SITE_URL || site.origin;
-const manrope = localFont({
+const plex = localFont({
   src: [
-    { path: "./fonts/manrope-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/manrope-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/manrope-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/manrope-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/plex-400.woff2", weight: "400" },
+    { path: "./fonts/plex-500.woff2", weight: "500" },
+    { path: "./fonts/plex-600.woff2", weight: "600" },
   ],
   variable: "--font-manrope",
-  display: "swap",
-});
-const instrument = localFont({
-  src: [
-    { path: "./fonts/instrument-serif.woff2", weight: "400", style: "normal" },
-    {
-      path: "./fonts/instrument-serif-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-instrument",
   display: "swap",
 });
 export const metadata: Metadata = {
@@ -50,15 +38,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${instrument.variable}`}>
+    <html lang="en" className={plex.variable}>
       <body id="top">
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <MotionProvider>
-          <Navigation />
-          <main id="main">{children}</main>
-          <Footer />
+          <FinancialProvider>
+            <Navigation />
+            <main id="main">{children}</main>
+            <Footer />
+          </FinancialProvider>
         </MotionProvider>
       </body>
     </html>
