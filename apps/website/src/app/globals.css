@@ -810,7 +810,7 @@ small {
   letter-spacing: -0.045em;
   margin-top: 12px;
 }
-.story-heading h2 span,
+.story-heading h2 span:not(.word-mask):not(.word-reveal),
 .closing h2 span,
 .privacy-intro h2 span {
   color: var(--jade);
@@ -3791,6 +3791,1914 @@ input[type="range"]::-webkit-slider-thumb {
 }
 @media (max-width: 760px) {
   .hero-filament {
+    display: none;
+  }
+}
+
+/* Scroll scenes use available height instead of enlarging with width alone. */
+.hero-tour {
+  position: relative;
+}
+.hero-tour .hero {
+  padding-top: 16px;
+  padding-bottom: 0;
+}
+.hero-tour .hero h1 {
+  font-size: clamp(36px, 5.7svh, 58px);
+  margin-top: 8px;
+}
+.hero-tour .hero-intro {
+  gap: 48px;
+  margin-bottom: 18px;
+}
+.hero-tour .hero-copy p {
+  margin-bottom: 14px;
+}
+@media (min-width: 1200px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  .hero-tour {
+    height: 480svh;
+  }
+  .hero-tour .hero {
+    position: sticky;
+    top: 70px;
+    height: calc(100svh - 70px);
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-tour .hero-intro {
+    flex-shrink: 0;
+  }
+  .hero-tour .workspace-entrance {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+  .hero-tour .workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .hero-tour .workspace-top,
+  .hero-tour .workspace-tabs,
+  .hero-tour .workspace-bottom {
+    flex-shrink: 0;
+  }
+  .hero-tour .workspace-body {
+    flex: 1;
+    min-height: 0;
+    padding: 13px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-tour .workspace-heading {
+    flex-shrink: 0;
+    margin-bottom: 10px;
+  }
+}
+.hero-tour .workspace-heading .micro {
+  display: none;
+}
+.hero-tour .workspace-heading h2 {
+  font-size: 20px;
+}
+.hero-tour .stat small {
+  display: none;
+}
+.hero-tour .stat strong {
+  font-size: 25px;
+}
+.hero-tour .stat-primary strong {
+  font-size: 29px;
+}
+.hero-tour .stat-grid {
+  margin-bottom: 12px;
+}
+.hero-tour .home-grid .panel {
+  padding: 12px;
+}
+.hero-tour .home-grid .panel-heading {
+  margin-bottom: 8px;
+}
+.hero-tour .home-grid .history-chart svg {
+  height: 90px;
+  max-height: 90px;
+}
+.hero-tour .net-worth-sources > .micro,
+.hero-tour .net-worth-sources > .source-value {
+  display: none;
+}
+.hero-tour .source-panel .source-row {
+  padding: 6px 0;
+}
+.hero-tour .home-grid .chart-months button {
+  min-height: 28px;
+}
+.hero-tour .workspace-scene {
+  min-height: 0;
+  flex: 1;
+}
+.workspace-scene > * {
+  transform-origin: 50% 10%;
+}
+.tour-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 46px;
+  flex-shrink: 0;
+  padding: 6px 2px 8px;
+}
+.tour-scene {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.tour-scene > span {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--coral);
+  white-space: nowrap;
+}
+.tour-scene p {
+  font-size: 11px;
+  line-height: 1.6;
+}
+.tour-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.tour-controls .text-link {
+  min-height: 32px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.scroll-cue i {
+  display: block;
+  width: 12px;
+  height: 19px;
+  border: 1px solid var(--jade);
+  border-radius: 8px;
+  position: relative;
+}
+.scroll-cue i:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 2px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--jade);
+  animation: scrollSignal 1.8s ease-in-out infinite;
+}
+.tour-progress {
+  position: absolute;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--coral);
+  transform-origin: left;
+}
+.hero-tour:not(.tour-enabled) .tour-progress {
+  display: none;
+}
+@keyframes scrollSignal {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  55% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+/* The source constellation is a live diagram, with reversible scroll choreography. */
+.convergence-scroll {
+  height: 155svh;
+  position: relative;
+  padding-top: 0;
+  margin-top: 35px;
+}
+.convergence-sticky {
+  position: sticky;
+  top: 88px;
+  padding-top: 20px;
+}
+.constellation-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+.constellation-heading h2 {
+  font-size: clamp(29px, 4.6svh, 40px);
+  line-height: 1.12;
+  margin-top: 8px;
+}
+.constellation-heading h2 span {
+  color: var(--jade);
+}
+.constellation-heading > p {
+  font-size: 12px;
+  line-height: 1.9;
+  max-width: 340px;
+}
+.source-constellation {
+  height: clamp(350px, 52svh, 520px);
+  position: relative;
+  margin: 16px 0 8px;
+  isolation: isolate;
+}
+.source-constellation:before {
+  content: "";
+  position: absolute;
+  inset: 15% 20%;
+  background: radial-gradient(ellipse, #8fae9c15, transparent 65%);
+  z-index: -1;
+}
+.constellation-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.constellation-wires path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.wire-track {
+  stroke: #64746c;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.wire-energy {
+  stroke: var(--jade);
+  stroke-width: 1.5;
+}
+.wire-packet {
+  fill: var(--jade);
+  filter: drop-shadow(0 0 5px #8fae9c80);
+}
+.wire-selected .wire-energy {
+  stroke: var(--coral);
+  stroke-width: 2;
+}
+.wire-selected .wire-packet {
+  fill: var(--coral);
+}
+.constellation-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 210px;
+  min-height: 64px;
+  border: 1px solid #63726b;
+  background: #2b3434;
+  border-radius: 9px;
+  padding: 13px 15px;
+  text-align: left;
+  box-shadow: 0 8px 24px #1118;
+  z-index: 2;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.constellation-node[aria-pressed="true"] {
+  background: #384740;
+  border-color: var(--jade);
+}
+.constellation-node-icon {
+  color: var(--jade);
+}
+.constellation-node strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.constellation-node small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.source-signal {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--jade);
+  margin-left: auto;
+}
+.constellation-node-0 {
+  left: 0;
+  top: 11%;
+}
+.constellation-node-1 {
+  left: 0;
+  top: 43%;
+}
+.constellation-node-2 {
+  left: 0;
+  bottom: 7%;
+}
+.constellation-node-3 {
+  right: 0;
+  top: 11%;
+}
+.constellation-node-4 {
+  right: 0;
+  top: 43%;
+}
+.constellation-node-5 {
+  right: 0;
+  bottom: 7%;
+}
+.constellation-node-6 {
+  left: calc(50% - 105px);
+  top: 0;
+}
+.constellation-node-7 {
+  left: calc(50% - 105px);
+  bottom: 0;
+}
+.myrith-core {
+  position: absolute;
+  left: calc(50% - 91px);
+  top: calc(50% - 91px);
+  width: 182px;
+  height: 182px;
+  z-index: 3;
+}
+.core-glass {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #303a39;
+  border: 1px solid #8fae9c9c;
+  border-radius: 30px;
+  box-shadow:
+    0 0 50px #8fae9c13,
+    0 25px 45px #10161855;
+  gap: 13px;
+}
+.core-glass svg {
+  width: 43px;
+  height: 46px;
+  color: var(--coral);
+}
+.core-glass strong {
+  font-size: 22px;
+  letter-spacing: 0.17em;
+  font-weight: 500;
+}
+.core-glass > span {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.core-outline {
+  position: absolute;
+  inset: -13px;
+  border: 1px solid #8fae9c3a;
+  border-radius: 37px;
+}
+.constellation-context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 57px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.constellation-context > svg {
+  color: var(--jade);
+}
+.constellation-context > strong {
+  min-width: 110px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.constellation-context p {
+  font-size: 11px;
+  line-height: 1.75;
+  max-width: 860px;
+}
+.kinetic-rail-window {
+  position: absolute;
+  bottom: -35px;
+  left: 0;
+  width: 100%;
+  height: 100px;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.8;
+}
+.kinetic-rail {
+  display: flex;
+  align-items: center;
+  gap: 45px;
+  width: max-content;
+  white-space: nowrap;
+  font-size: 64px;
+  line-height: 1.5;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+.kinetic-rail span {
+  -webkit-text-stroke: 1px var(--jade);
+  color: transparent;
+}
+.kinetic-rail span:nth-child(2) {
+  color: var(--jade);
+  -webkit-text-stroke: 0;
+}
+/* An expandable, multi-issuer wallet rather than a static card poster. */
+.card-wallet {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 45px;
+  padding: 28px 36px;
+  min-height: 390px;
+  align-items: center;
+  background: radial-gradient(ellipse at 18% 55%, #8fae9c09, transparent 52%);
+}
+.wallet-stage {
+  position: relative;
+  min-width: 0;
+  perspective: 1100px;
+}
+.wallet-stage-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.wallet-stage-label > span:last-child {
+  margin-left: auto;
+  color: var(--coral);
+}
+.wallet-stage-label svg {
+  color: var(--jade);
+}
+.wallet-deck {
+  position: relative;
+  height: 260px;
+  transform-style: preserve-3d;
+  margin: 18px 0 4px;
+}
+.wallet-card {
+  position: absolute;
+  left: calc(50% - 180px);
+  top: 0;
+  width: 360px;
+  height: 228px;
+  display: block;
+  padding: 0;
+  transform-origin: 50% 85%;
+  background: none;
+  border: 0;
+  border-radius: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.wallet-card:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -19px;
+}
+.wallet-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 15px 16px #1117);
+}
+.wallet-record-face {
+  position: absolute;
+  inset: 24px 28px;
+  border: 1px solid #839990;
+  border-radius: 12px;
+  background: #2c3a35;
+  box-shadow: 0 10px 25px #10191a77;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 19px;
+  overflow: clip;
+}
+.wallet-card-coral .wallet-record-face {
+  background: #3e3437;
+  border-color: #a38888;
+}
+.wallet-record-face:after {
+  content: "";
+  position: absolute;
+  width: 350px;
+  height: 180px;
+  border: 1px solid #edf1ed20;
+  border-radius: 50%;
+  right: -130px;
+  top: 60px;
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+.wallet-issuer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: relative;
+  z-index: 1;
+}
+.wallet-issuer > span {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.wallet-issuer > svg:last-child {
+  margin-left: auto;
+}
+.wallet-record-name {
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  max-width: 240px;
+  position: relative;
+  z-index: 1;
+}
+.wallet-card-coral .wallet-record-name {
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+.wallet-record-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  font-size: 8px;
+  color: var(--mist);
+  position: relative;
+  z-index: 1;
+}
+.wallet-record-bottom > span:first-child {
+  max-width: 125px;
+}
+.wallet-record-bottom > span:last-child {
+  font-size: 7px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.wallet-card-picker {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  position: relative;
+  z-index: 10;
+}
+.wallet-card-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: 5px;
+  font-size: 10px;
+  white-space: nowrap;
+  background: var(--surface);
+}
+.wallet-card-picker button[aria-pressed="true"] {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: #393538;
+}
+.wallet-picker-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mist);
+}
+.wallet-picker-dot.jade {
+  background: var(--jade);
+}
+.wallet-picker-dot.coral {
+  background: var(--coral);
+}
+.wallet-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 10px;
+}
+.wallet-hint-line {
+  display: block;
+  width: 25px;
+  height: 1px;
+  background: var(--coral);
+}
+.wallet-invitation {
+  max-width: 420px;
+}
+.wallet-invitation .eyebrow {
+  font-size: 10px;
+  color: var(--coral);
+}
+.wallet-invitation h3 {
+  font-size: 35px;
+  line-height: 1.15;
+  margin: 14px 0 20px;
+  letter-spacing: -0.045em;
+}
+.wallet-invitation h3 span {
+  color: var(--jade);
+}
+.wallet-invitation > p {
+  font-size: 13px;
+  line-height: 1.9;
+  margin-bottom: 22px;
+  max-width: 360px;
+}
+.wallet-invitation > .button {
+  font-size: 11px;
+}
+.wallet-issuer-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.wallet-detail {
+  position: relative;
+  min-width: 0;
+}
+.wallet-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-right: 120px;
+}
+.wallet-detail-heading .micro {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.wallet-detail-heading h3 {
+  font-size: 24px;
+  margin: 3px 0 0;
+}
+.wallet-detail-heading > .icon-button {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  width: 36px;
+  min-height: 36px;
+}
+.wallet-balance {
+  position: absolute;
+  right: 48px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 0;
+  max-width: 110px;
+}
+.wallet-balance > span {
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.wallet-balance strong {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.wallet-balance small {
+  display: none;
+}
+.wallet-route-tabs {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0 12px;
+}
+.wallet-route-tabs button {
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--control);
+  border-radius: 5px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.wallet-route-tabs button[aria-pressed="true"] {
+  background: var(--mist);
+  color: var(--graphite);
+  border-color: var(--mist);
+}
+.wallet-detail .points-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+}
+.wallet-detail .points-control > label {
+  grid-column: 1/-1;
+  font-size: 11px;
+}
+.wallet-detail .points-control > label strong {
+  font-size: 15px;
+}
+.wallet-detail .points-control > input {
+  grid-column: 1;
+  margin: 0;
+}
+.wallet-detail .point-presets {
+  grid-column: 2;
+  margin: 0;
+  gap: 4px;
+}
+.wallet-detail .point-presets button {
+  font-size: 10px;
+  padding: 6px 10px;
+  min-height: 32px;
+}
+.wallet-detail .conversion-route {
+  font-size: 10px;
+  padding: 10px 0;
+}
+.wallet-detail .redemption-values {
+  padding: 12px;
+  gap: 12px;
+}
+.wallet-detail .redemption-values span {
+  font-size: 10px;
+}
+.wallet-detail .redemption-values strong {
+  font-size: 25px;
+}
+.wallet-detail .redemption-values > div:last-child strong {
+  font-size: 20px;
+}
+.wallet-detail .redemption-values small {
+  font-size: 10px;
+}
+.wallet-detail .booking-cap {
+  padding: 8px 0;
+}
+.wallet-detail .booking-cap > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.wallet-detail .booking-cap > div > span {
+  color: var(--muted);
+}
+.wallet-detail > .wallet-travel > .fine-print,
+.transfer-panel > .fine-print {
+  font-size: 10px;
+  line-height: 1.8;
+}
+.transfer-partners {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.transfer-partners button {
+  border: 1px solid var(--control);
+  min-height: 35px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  font-size: 11px;
+}
+.transfer-partners button[aria-pressed="true"] {
+  border-color: var(--jade);
+  background: #34433b;
+  color: var(--mist);
+}
+.transfer-equation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px;
+  border: 1px solid #64776b;
+  border-radius: 8px;
+  background: #2d3933;
+}
+.transfer-equation > div:not(.transfer-bridge) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.transfer-equation > div:last-child {
+  text-align: right;
+}
+.transfer-equation strong {
+  font-size: 33px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.transfer-equation > div:last-child strong {
+  color: var(--jade);
+}
+.transfer-equation span {
+  font-size: 10px;
+  color: var(--mist);
+  line-height: 1.5;
+}
+.transfer-bridge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  color: var(--coral);
+}
+.transfer-bridge i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+.transfer-ratio {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--jade);
+  margin: 12px 0;
+}
+.compact-wallet {
+  padding: 0;
+  min-height: 0;
+  gap: 25px;
+  grid-template-columns: 0.9fr 1.1fr;
+  height: 100%;
+}
+.compact-wallet .wallet-deck {
+  height: 200px;
+  margin: 0;
+}
+.compact-wallet .wallet-card {
+  width: 310px;
+  height: 196px;
+  left: calc(50% - 155px);
+}
+.compact-wallet .wallet-record-face {
+  inset: 21px 24px;
+  padding: 14px;
+}
+.compact-wallet .wallet-record-name {
+  font-size: 24px;
+}
+.compact-wallet .wallet-card-coral .wallet-record-name {
+  font-size: 21px;
+}
+.compact-wallet .wallet-issuer > span {
+  font-size: 9px;
+}
+.compact-wallet .wallet-record-bottom {
+  font-size: 7px;
+}
+.compact-wallet .wallet-record-bottom > span:last-child {
+  display: none;
+}
+.compact-wallet .wallet-stage-label {
+  font-size: 8px;
+  margin-bottom: 2px;
+}
+.compact-wallet .wallet-card-picker button {
+  min-height: 32px;
+  font-size: 9px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+.compact-wallet .wallet-hint {
+  font-size: 9px;
+  margin-top: 8px;
+}
+.compact-wallet .wallet-invitation h3 {
+  font-size: 28px;
+  margin: 10px 0 15px;
+}
+.compact-wallet .wallet-invitation > p {
+  font-size: 11px;
+  margin-bottom: 15px;
+  max-width: 340px;
+}
+.compact-wallet .wallet-invitation > .eyebrow {
+  font-size: 9px;
+}
+.compact-wallet .wallet-invitation > .button {
+  min-height: 36px;
+  font-size: 10px;
+}
+.compact-wallet .wallet-issuer-list {
+  margin-top: 15px;
+  font-size: 8px;
+  gap: 12px;
+}
+.compact-wallet .wallet-detail-heading {
+  min-height: 40px;
+  margin-bottom: 3px;
+  padding-right: 140px;
+}
+.compact-wallet .wallet-detail-heading h3 {
+  font-size: 19px;
+}
+.compact-wallet .wallet-detail-heading .micro {
+  font-size: 8px;
+}
+.compact-wallet .wallet-balance {
+  top: 1px;
+  right: 45px;
+  max-width: 100px;
+}
+.compact-wallet .wallet-balance > span {
+  font-size: 8px;
+}
+.compact-wallet .wallet-balance strong {
+  font-size: 18px;
+}
+.compact-wallet .wallet-detail-heading > .icon-button {
+  width: 30px;
+  min-height: 30px;
+}
+.compact-wallet .wallet-route-tabs {
+  margin: 4px 0 8px;
+}
+.compact-wallet .wallet-route-tabs button {
+  min-height: 29px;
+  padding: 5px 9px;
+  font-size: 9px;
+}
+.compact-wallet .points-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.compact-wallet .points-control > label {
+  flex: 1;
+  font-size: 10px;
+  align-items: center;
+}
+.compact-wallet .points-control > label strong {
+  font-size: 13px;
+  margin-left: 10px;
+}
+.compact-wallet .points-control > input {
+  display: none;
+}
+.compact-wallet .point-presets {
+  gap: 3px;
+}
+.compact-wallet .point-presets button {
+  min-height: 30px;
+  padding: 5px 8px;
+  font-size: 9px;
+}
+.compact-wallet .conversion-route {
+  padding: 7px 0;
+  font-size: 9px;
+}
+.compact-wallet .redemption-values {
+  padding: 9px;
+  gap: 10px;
+}
+.compact-wallet .redemption-values strong {
+  font-size: 23px;
+}
+.compact-wallet .redemption-values > div:last-child strong {
+  font-size: 18px;
+}
+.compact-wallet .redemption-values span,
+.compact-wallet .redemption-values small {
+  font-size: 9px;
+}
+.compact-wallet .booking-cap {
+  padding: 6px 0;
+}
+.compact-wallet .booking-cap > div {
+  font-size: 10px;
+}
+.compact-wallet .booking-cap p {
+  font-size: 9px;
+  margin-top: 3px;
+}
+.compact-wallet .wallet-travel > .fine-print,
+.compact-wallet .transfer-panel > .fine-print {
+  font-size: 9px;
+  line-height: 1.7;
+}
+.compact-wallet .transfer-partners {
+  margin: 9px 0;
+}
+.compact-wallet .transfer-partners button {
+  min-height: 29px;
+  font-size: 10px;
+  padding: 5px 9px;
+}
+.compact-wallet .transfer-equation {
+  padding: 15px 12px;
+}
+.compact-wallet .transfer-equation strong {
+  font-size: 28px;
+}
+.compact-wallet .transfer-equation span {
+  font-size: 9px;
+}
+.compact-wallet .transfer-ratio {
+  margin: 8px 0;
+  font-size: 9px;
+}
+/* Additional type, numeric and surface choreography. */
+.animated-amount {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+.digit-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+}
+.digit-mask > span {
+  display: inline-block;
+}
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+  vertical-align: bottom;
+}
+.word-reveal {
+  display: inline-block;
+}
+.story {
+  padding-top: 62px;
+}
+.story-heading {
+  margin-bottom: 26px;
+}
+.story-heading h2 {
+  font-size: clamp(30px, 4.5svh, 38px);
+}
+.story-surface {
+  transform-origin: center;
+  transition: border-color 0.3s;
+}
+.story-surface:hover {
+  border-color: #71837a;
+}
+.tool-trace > svg {
+  filter: drop-shadow(0 0 5px #8fae9c44);
+}
+.question-chips button > svg {
+  transition: transform 0.25s;
+}
+.question-chips button:hover > svg {
+  transform: rotate(45deg);
+}
+@supports (animation-timeline: view()) {
+  @keyframes wordArrival {
+    from {
+      transform: translateY(90%) rotate(3deg);
+    }
+    to {
+      transform: translateY(0) rotate(0);
+    }
+  }
+  .word-reveal {
+    animation: wordArrival linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+  .story-surface {
+    animation: surfaceArrival linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 48%;
+  }
+  @keyframes surfaceArrival {
+    from {
+      transform: translateY(45px) scale(0.975);
+    }
+    to {
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+@media (min-width: 1200px) and (max-height: 850px) {
+  .hero-tour .hero-intro {
+    margin-bottom: 14px;
+  }
+  .hero-tour .hero h1 {
+    font-size: clamp(35px, 5.2svh, 44px);
+  }
+  .hero-tour .hero-copy p {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 11px;
+  }
+  .hero-tour .hero-copy .button {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+  .hero-tour .workspace-top {
+    height: 38px;
+  }
+  .hero-tour .workspace-tabs button {
+    min-height: 42px;
+  }
+  .hero-tour .workspace-bottom {
+    height: 29px;
+  }
+  .hero-tour .source-foot {
+    font-size: 9px;
+    margin-top: 8px;
+  }
+  .hero-tour .home-grid .chart-readout strong {
+    font-size: 24px;
+  }
+  .hero-tour .account-row {
+    padding: 10px 0;
+  }
+  .hero-tour .account-note {
+    margin-top: 12px;
+  }
+  .hero-tour .stat > span {
+    font-size: 11px;
+  }
+  .hero-tour .stat strong {
+    font-size: 25px;
+  }
+  .hero-tour .stat-primary strong {
+    font-size: 29px;
+  }
+}
+@media (max-width: 1199px), (max-height: 739px) {
+  .convergence-scroll {
+    height: auto;
+    margin-top: 35px;
+    padding-bottom: 70px;
+  }
+  .convergence-sticky {
+    position: relative;
+    top: auto;
+    padding-top: 20px;
+  }
+  .kinetic-rail-window {
+    bottom: -10px;
+  }
+  .hero-tour.tour-enabled {
+    height: auto;
+  }
+  .hero-tour.tour-enabled .hero {
+    position: relative;
+    top: auto;
+    height: auto;
+    display: block;
+  }
+  .hero-tour .hero h1 {
+    font-size: 44px;
+  }
+  .tour-bar {
+    min-height: 52px;
+  }
+  .tour-bar > .small-muted {
+    font-size: 10px;
+  }
+  .constellation-node {
+    width: 180px;
+    padding: 11px;
+  }
+  .constellation-node-6,
+  .constellation-node-7 {
+    left: calc(50% - 90px);
+  }
+  .myrith-core {
+    width: 152px;
+    height: 152px;
+    left: calc(50% - 76px);
+    top: calc(50% - 76px);
+  }
+  .core-glass {
+    border-radius: 25px;
+    gap: 9px;
+  }
+  .core-glass strong {
+    font-size: 18px;
+  }
+  .core-glass svg {
+    width: 32px;
+    height: 35px;
+  }
+  .core-glass > span {
+    font-size: 7px;
+  }
+  .constellation-heading {
+    gap: 25px;
+  }
+  .constellation-heading > p {
+    max-width: 270px;
+    font-size: 11px;
+  }
+  .card-wallet {
+    padding: 25px;
+    gap: 28px;
+  }
+  .compact-wallet {
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .hero-tour .hero {
+    padding-top: 25px;
+  }
+  .hero-tour .hero h1 {
+    font-size: 39px;
+  }
+  .hero-tour .hero-intro {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .hero-tour .hero-copy p {
+    font-size: 14px;
+  }
+  .hero-tour .workspace-heading .micro {
+    display: block;
+  }
+  .hero-tour .workspace-heading h2 {
+    font-size: 21px;
+  }
+  .hero-tour .stat-primary strong {
+    font-size: 33px;
+  }
+  .hero-tour .stat strong {
+    font-size: 25px;
+  }
+  .hero-tour .home-grid .panel {
+    padding: 15px;
+  }
+  .hero-tour .home-grid .history-chart svg {
+    height: 95px;
+    max-height: 95px;
+  }
+  .hero-tour .home-grid .chart-months button {
+    min-height: 44px;
+  }
+  .hero-tour .net-worth-sources > .micro,
+  .hero-tour .net-worth-sources > .source-value {
+    display: block;
+  }
+  .hero-tour .source-panel .source-row {
+    padding: 6px 0;
+  }
+  .tour-scene {
+    gap: 10px;
+  }
+  .tour-scene p {
+    font-size: 10px;
+    max-width: 210px;
+  }
+  .tour-scene > span {
+    font-size: 9px;
+  }
+  .tour-bar > .small-muted {
+    display: none;
+  }
+  .hero-tour .workspace-scene {
+    filter: none !important;
+  }
+  .convergence-scroll {
+    margin-top: 20px;
+    padding-bottom: 55px;
+  }
+  .constellation-heading {
+    display: block;
+  }
+  .constellation-heading h2 {
+    font-size: 30px;
+  }
+  .constellation-heading > p {
+    font-size: 13px;
+    margin-top: 18px;
+    max-width: none;
+  }
+  .source-constellation {
+    height: 550px;
+    margin-top: 24px;
+  }
+  .constellation-node {
+    width: 132px;
+    min-height: 64px;
+    padding: 9px 8px;
+    gap: 7px;
+    border-radius: 7px;
+  }
+  .constellation-node strong {
+    font-size: 10px;
+  }
+  .constellation-node small {
+    font-size: 8px;
+    line-height: 1.5;
+  }
+  .constellation-node-icon svg {
+    width: 15px;
+  }
+  .source-signal {
+    display: none;
+  }
+  .constellation-node-0 {
+    left: 0;
+    top: 15%;
+  }
+  .constellation-node-1 {
+    left: 0;
+    top: 41%;
+  }
+  .constellation-node-2 {
+    left: 0;
+    bottom: 13%;
+  }
+  .constellation-node-3 {
+    right: 0;
+    top: 15%;
+  }
+  .constellation-node-4 {
+    right: 0;
+    top: 41%;
+  }
+  .constellation-node-5 {
+    right: 0;
+    bottom: 13%;
+  }
+  .constellation-node-6,
+  .constellation-node-7 {
+    left: calc(50% - 66px);
+  }
+  .myrith-core {
+    width: 104px;
+    height: 112px;
+    left: calc(50% - 52px);
+    top: calc(50% - 56px);
+    z-index: 4;
+  }
+  .core-glass {
+    border-radius: 19px;
+    gap: 8px;
+    background: #34423c;
+  }
+  .core-glass svg {
+    width: 27px;
+    height: 28px;
+  }
+  .core-glass strong {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+  .core-glass > span {
+    font-size: 5px;
+    letter-spacing: 0.03em;
+  }
+  .core-outline {
+    inset: -7px;
+    border-radius: 24px;
+  }
+  .constellation-wires {
+    opacity: 0.8;
+  }
+  .constellation-node-1,
+  .constellation-node-4 {
+    top: 55%;
+  }
+  .constellation-node-0,
+  .constellation-node-3 {
+    top: 20%;
+  }
+  .constellation-node-2,
+  .constellation-node-5 {
+    bottom: 12%;
+  }
+  .constellation-context {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 7px 10px;
+    align-items: start;
+    padding: 15px 0;
+  }
+  .constellation-context > strong {
+    font-size: 12px;
+  }
+  .constellation-context > svg {
+    margin-top: 3px;
+  }
+  .constellation-context > p {
+    grid-column: 1/-1;
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .kinetic-rail-window {
+    height: 65px;
+    bottom: -10px;
+  }
+  .kinetic-rail {
+    font-size: 42px;
+    gap: 25px;
+  }
+  .card-wallet,
+  .compact-wallet {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px;
+    gap: 23px;
+    min-height: 0;
+  }
+  .hero-tour .compact-wallet {
+    padding: 0;
+  }
+  .wallet-stage {
+    width: 100%;
+    max-width: 380px;
+  }
+  .wallet-stage-label {
+    font-size: 9px;
+  }
+  .wallet-deck,
+  .compact-wallet .wallet-deck {
+    height: 230px;
+    margin: 4px 0;
+  }
+  .wallet-card,
+  .compact-wallet .wallet-card {
+    width: 300px;
+    height: 190px;
+    left: calc(50% - 150px);
+  }
+  .wallet-record-face,
+  .compact-wallet .wallet-record-face {
+    inset: 21px 24px;
+    padding: 14px;
+  }
+  .wallet-record-name,
+  .compact-wallet .wallet-record-name {
+    font-size: 23px;
+  }
+  .wallet-card-coral .wallet-record-name,
+  .compact-wallet .wallet-card-coral .wallet-record-name {
+    font-size: 21px;
+  }
+  .wallet-issuer > span,
+  .compact-wallet .wallet-issuer > span {
+    font-size: 9px;
+  }
+  .wallet-record-bottom {
+    font-size: 7px;
+  }
+  .wallet-record-bottom > span:last-child {
+    display: none;
+  }
+  .wallet-card-picker button,
+  .compact-wallet .wallet-card-picker button {
+    min-height: 44px;
+    font-size: 10px;
+    padding: 8px 9px;
+    gap: 5px;
+  }
+  .wallet-hint,
+  .compact-wallet .wallet-hint {
+    font-size: 10px;
+    margin-top: 12px;
+  }
+  .wallet-invitation {
+    max-width: none;
+    width: 100%;
+  }
+  .wallet-invitation h3,
+  .compact-wallet .wallet-invitation h3 {
+    font-size: 30px;
+    margin: 13px 0 17px;
+  }
+  .wallet-invitation > p,
+  .compact-wallet .wallet-invitation > p {
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+  .wallet-invitation > .button,
+  .compact-wallet .wallet-invitation > .button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .wallet-issuer-list,
+  .compact-wallet .wallet-issuer-list {
+    font-size: 10px;
+    gap: 15px;
+    margin-top: 20px;
+  }
+  .wallet-detail {
+    width: 100%;
+  }
+  .wallet-detail-heading,
+  .compact-wallet .wallet-detail-heading {
+    padding-right: 130px;
+    min-height: 55px;
+    margin-bottom: 12px;
+  }
+  .wallet-detail-heading h3,
+  .compact-wallet .wallet-detail-heading h3 {
+    font-size: 22px;
+  }
+  .wallet-detail-heading .micro,
+  .compact-wallet .wallet-detail-heading .micro {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .wallet-detail-heading > .icon-button,
+  .compact-wallet .wallet-detail-heading > .icon-button {
+    width: 36px;
+    min-height: 44px;
+    top: 0;
+  }
+  .wallet-balance,
+  .compact-wallet .wallet-balance {
+    right: 43px;
+    top: 2px;
+    max-width: 95px;
+  }
+  .wallet-balance > span,
+  .compact-wallet .wallet-balance > span {
+    font-size: 10px;
+  }
+  .wallet-balance strong,
+  .compact-wallet .wallet-balance strong {
+    font-size: 22px;
+  }
+  .wallet-route-tabs,
+  .compact-wallet .wallet-route-tabs {
+    margin: 10px 0 15px;
+    gap: 5px;
+  }
+  .wallet-route-tabs button,
+  .compact-wallet .wallet-route-tabs button {
+    min-height: 44px;
+    font-size: 10px;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  .wallet-detail .points-control,
+  .compact-wallet .points-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .wallet-detail .points-control > label,
+  .compact-wallet .points-control > label {
+    width: 100%;
+    flex: auto;
+    font-size: 12px;
+  }
+  .wallet-detail .points-control > label strong,
+  .compact-wallet .points-control > label strong {
+    font-size: 16px;
+  }
+  .wallet-detail .points-control > input,
+  .compact-wallet .points-control > input {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+  .wallet-detail .point-presets,
+  .compact-wallet .point-presets {
+    width: 100%;
+    gap: 7px;
+  }
+  .wallet-detail .point-presets button,
+  .compact-wallet .point-presets button {
+    min-height: 44px;
+    font-size: 11px;
+    padding: 7px 15px;
+  }
+  .wallet-detail .conversion-route,
+  .compact-wallet .conversion-route {
+    font-size: 10px;
+    padding: 17px 0 12px;
+  }
+  .wallet-detail .redemption-values,
+  .compact-wallet .redemption-values {
+    padding: 12px;
+    gap: 10px;
+  }
+  .wallet-detail .redemption-values strong,
+  .compact-wallet .redemption-values strong {
+    font-size: 26px;
+  }
+  .wallet-detail .redemption-values > div:last-child strong,
+  .compact-wallet .redemption-values > div:last-child strong {
+    font-size: 20px;
+  }
+  .wallet-detail .redemption-values span,
+  .compact-wallet .redemption-values span,
+  .wallet-detail .redemption-values small,
+  .compact-wallet .redemption-values small {
+    font-size: 10px;
+  }
+  .wallet-detail .booking-cap,
+  .compact-wallet .booking-cap {
+    padding: 12px 0;
+  }
+  .wallet-detail .booking-cap > div,
+  .compact-wallet .booking-cap > div {
+    font-size: 11px;
+    gap: 12px;
+  }
+  .wallet-detail .wallet-travel > .fine-print,
+  .compact-wallet .wallet-travel > .fine-print,
+  .transfer-panel > .fine-print,
+  .compact-wallet .transfer-panel > .fine-print {
+    font-size: 11px;
+    line-height: 1.9;
+  }
+  .transfer-partners,
+  .compact-wallet .transfer-partners {
+    margin: 16px 0;
+  }
+  .transfer-partners button,
+  .compact-wallet .transfer-partners button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+  .transfer-equation,
+  .compact-wallet .transfer-equation {
+    padding: 20px 13px;
+    gap: 9px;
+  }
+  .transfer-equation strong,
+  .compact-wallet .transfer-equation strong {
+    font-size: 29px;
+  }
+  .transfer-equation span,
+  .compact-wallet .transfer-equation span {
+    font-size: 10px;
+  }
+  .transfer-bridge {
+    width: 30px;
+  }
+  .transfer-ratio,
+  .compact-wallet .transfer-ratio {
+    font-size: 11px;
+    margin: 13px 0;
+  }
+  .hero-tour .compact-wallet.wallet-open .wallet-stage {
+    display: none;
+  }
+  .hero-tour .compact-wallet .wallet-invitation h3 {
+    font-size: 27px;
+  }
+  .hero-tour .compact-wallet .wallet-invitation > p {
+    font-size: 12px;
+  }
+  .hero-tour .compact-wallet .wallet-issuer-list {
+    font-size: 9px;
+  }
+  .hero-tour .compact-wallet .wallet-detail-heading {
+    min-height: 52px;
+  }
+  .hero-tour .compact-wallet .points-control > input {
+    display: none;
+  }
+  .hero-tour .compact-wallet .point-presets {
+    margin-top: 12px;
+  }
+  .hero-tour .compact-wallet .transfer-equation {
+    padding: 15px 12px;
+  }
+  .hero-tour .compact-wallet .wallet-travel > .fine-print {
+    font-size: 10px;
+  }
+  .story {
+    padding-top: 48px;
+  }
+  .story-heading {
+    margin-bottom: 23px;
+  }
+  .story-heading h2 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 370px) {
+  .hero-tour .hero h1 {
+    font-size: 37px;
+  }
+  .wallet-card,
+  .compact-wallet .wallet-card {
+    width: 280px;
+    height: 178px;
+    left: calc(50% - 140px);
+  }
+  .wallet-deck,
+  .compact-wallet .wallet-deck {
+    height: 220px;
+  }
+  .wallet-card-picker button,
+  .compact-wallet .wallet-card-picker button {
+    padding-inline: 7px;
+    font-size: 9px;
+  }
+  .constellation-node {
+    width: 124px;
+  }
+  .constellation-node-6,
+  .constellation-node-7 {
+    left: calc(50% - 62px);
+  }
+  .wallet-detail-heading h3,
+  .compact-wallet .wallet-detail-heading h3 {
+    font-size: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-tour.tour-enabled,
+  .convergence-scroll {
+    height: auto !important;
+  }
+  .hero-tour.tour-enabled .hero,
+  .convergence-sticky {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+  }
+  .constellation-wires .wire-energy {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .wire-packet,
+  .transfer-bridge i,
+  .scroll-cue i:after {
+    display: none !important;
+  }
+  .myrith-core,
+  .core-outline,
+  .kinetic-rail,
+  .wallet-deck,
+  .wallet-card,
+  .word-reveal,
+  .workspace-scene,
+  .story-surface {
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+  }
+  .wallet-card {
+    top: 0;
+  }
+  .wallet-card.back-card {
+    top: 22px;
+    left: calc(50% - 136px);
+  }
+  .wallet-card.back-card:last-child {
+    top: 44px;
+    left: calc(50% - 117px);
+  }
+  .tour-progress {
+    display: none !important;
+  }
+  .word-reveal {
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .source-constellation {
+    height: 44svh;
+    min-height: 330px;
+    max-height: 400px;
+  }
+  .constellation-node {
+    width: 112px;
+    min-height: 50px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .constellation-node small {
+    display: none;
+  }
+  .constellation-node strong {
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .constellation-node-6,
+  .constellation-node-7 {
+    left: calc(50% - 56px);
+  }
+  .constellation-node-1,
+  .constellation-node-4 {
+    top: 43%;
+  }
+  .myrith-core {
+    width: 90px;
+    height: 104px;
+    left: calc(50% - 45px);
+    top: calc(50% - 52px);
+  }
+  .core-glass strong {
+    font-size: 11px;
+  }
+  .core-glass > span {
+    font-size: 5px;
+  }
+  .card-wallet.wallet-open .wallet-stage {
+    display: none;
+  }
+}
+
+.kinetic-rail-window {
+  left: 0;
+  width: 100%;
+}
+@media (min-width: 1200px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  .hero-tour .hero h1 {
+    font-size: clamp(38px, 6svh, 52px);
+  }
+}
+
+.wallet-detail-slot {
+  min-width: 0;
+}
+
+@media (max-width: 340px) {
+  .constellation-node {
+    width: 90px;
+    padding: 7px 5px;
+    gap: 4px;
+  }
+  .constellation-node strong {
+    font-size: 9px;
+  }
+  .constellation-node svg {
+    width: 13px;
+    flex-shrink: 0;
+  }
+  .constellation-node-6,
+  .constellation-node-7 {
+    left: calc(50% - 45px);
+  }
+  .myrith-core {
+    width: 74px;
+    height: 92px;
+    left: calc(50% - 37px);
+    top: calc(50% - 46px);
+  }
+  .core-glass strong {
+    font-size: 9px;
+  }
+  .core-glass > span {
     display: none;
   }
 }

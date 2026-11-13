@@ -82,14 +82,14 @@ export default function Home() {
             eyebrow="CARDS & REWARDS / VALUE BEYOND THE BALANCE"
             title={
               <>
-                A real card.
+                Different cards.
                 <br />
-                <span>A clearer way to value it.</span>
+                <span>Their own worlds of value.</span>
               </>
             }
           >
-            See what your HDFC Bank INFINIA Metal Reward Points mean for an
-            eligible trip, and how that differs from statement cashback.
+            Open HDFC, Axis and Amex cards. Follow each reward currency into
+            eligible travel, airline miles and hotel programmes.
           </StoryHeading>
           <div className="story-surface">
             <RewardsView />

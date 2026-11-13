@@ -6,10 +6,10 @@ import {
   AnimatePresence,
   m as motion,
   useReducedMotion,
-  useMotionValue,
   useSpring,
   useScroll,
   useTransform,
+  useMotionValueEvent,
 } from "motion/react";
 import {
   ArrowDown,
@@ -21,7 +21,6 @@ import {
   CircleCheck,
   CreditCard,
   FileText,
-  Fingerprint,
   FlaskConical,
   GitBranch,
   Home,
@@ -46,10 +45,14 @@ import {
   hypotheticalValue,
   monthlySpend,
   spending,
-  travelRedemption,
   trip,
 } from "@/lib/demo-math";
 import { useFinances } from "./financial-context";
+import { CardWallet as RewardsView } from "./card-wallet";
+import { ScrollConvergence as ConnectedRecords } from "./scroll-convergence";
+import { AnimatedAmount, WordReveal } from "./motion-ui";
+import { sceneAtProgress, type WorkspaceModule } from "@/lib/scroll-tour";
+export { RewardsView, ConnectedRecords };
 const modules = [
   { name: "Home", icon: Home },
   { name: "Banking", icon: Landmark },
@@ -58,7 +61,7 @@ const modules = [
   { name: "Cards & Rewards", icon: CreditCard },
   { name: "Trips & Goals", icon: Plane },
 ] as const;
-type Module = (typeof modules)[number]["name"];
+type Module = WorkspaceModule;
 const cx = (v: boolean, name: string) => (v ? name : "");
 const { props: heroImage } = getImageProps({
   src: "/media/hero-filament.png",
@@ -87,173 +90,226 @@ export function Reveal({
     </motion.div>
   );
 }
-export function ConnectedRecords() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start 90%", "center 45%"],
-  });
-  const leftX = useTransform(scrollYProgress, [0, 1], [-45, 0]);
-  const rightX = useTransform(scrollYProgress, [0, 1], [45, 0]);
-  const lift = useTransform(scrollYProgress, [0, 1], [30, 0]);
-  const line = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  return (
-    <section className="connections-story section-wrap" ref={ref}>
-      <div className="connection-title">
-        <p className="eyebrow">CONTEXT IS THE CONNECTION</p>
-        <h2>
-          From a number.
-          <br />
-          <span>To something you understand.</span>
-        </h2>
-        <p>Follow one payment from its source to the plan it belongs to.</p>
-      </div>
-      <div className="connection-stage">
-        <motion.div
-          className="connection-thread"
-          style={{ scaleX: line }}
-          aria-hidden="true"
-        />
-        <motion.article
-          className="connection-node"
-          style={{ x: leftX, y: lift }}
-        >
-          <div className="node-icon">
-            <FileText size={19} />
-          </div>
-          <span className="micro">THE SOURCE</span>
-          <h3>Flight booking</h3>
-          <SourceRow label="Flight payment" value="₹85,000" />
-          <p>A dated record of what was paid.</p>
-        </motion.article>
-        <motion.article
-          className="connection-node connection-center"
-          style={{ y: lift }}
-        >
-          <div className="node-icon">
-            <Link2 size={19} />
-          </div>
-          <span className="micro">THE RELATIONSHIP</span>
-          <h3>One payment. Linked.</h3>
-          <SourceRow label="Booking → Payment" value="PAY-01" />
-          <p>Connected evidence, counted once.</p>
-        </motion.article>
-        <motion.article
-          className="connection-node"
-          style={{ x: rightX, y: lift }}
-        >
-          <div className="node-icon">
-            <Plane size={19} />
-          </div>
-          <span className="micro">THE MEANING</span>
-          <h3>Your Japan trip</h3>
-          <SourceRow label="Flights" value="Paid ₹85,000" />
-          <p>A plan grounded in your records.</p>
-        </motion.article>
-      </div>
-    </section>
-  );
-}
-function Morph() {
+function Morph({ phrase }: { phrase?: string }) {
   const [word, setWord] = useState(0);
   const reduced = useReducedMotion();
   const words = ["Connected.", "Understood.", "In focus."];
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || phrase) return;
     const interval = setInterval(() => {
       if (!document.hidden) setWord((w) => (w + 1) % 3);
     }, 4800);
     return () => clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, phrase]);
   return (
     <span className="morph-line" aria-hidden="true">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
-          key={word}
+          key={phrase ?? word}
           initial={{ y: "105%", filter: "blur(6px)" }}
           animate={{ y: 0, filter: "blur(0px)" }}
           exit={{ y: "-105%", filter: "blur(6px)" }}
           transition={{ duration: 0.55 }}
         >
-          {words[word]}
+          {phrase ?? words[word]}
         </motion.span>
       </AnimatePresence>
     </span>
   );
 }
 export function HeroExperience() {
-  const target = useRef<HTMLElement>(null);
+  const target = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<Module>("Home");
+  const [enabled, setEnabled] = useState(false);
+  const [manual, setManual] = useState(false);
+  const enabledRef = useRef(false);
+  const manualRef = useRef(false);
   const { scrollYProgress } = useScroll({
     target,
-    offset: ["start start", "end start"],
+    offset: ["start start", "end end"],
   });
-  const y = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const progress = useSpring(scrollYProgress, { stiffness: 170, damping: 32 });
+  const y = useTransform(progress, [0, 1], [0, 90]);
+  useEffect(() => {
+    const query = window.matchMedia(
+      "(min-width:1200px) and (min-height:740px) and (prefers-reduced-motion:no-preference)",
+    );
+    const update = () => {
+      enabledRef.current = query.matches;
+      setEnabled(query.matches);
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  useMotionValueEvent(scrollYProgress, "change", (value) => {
+    if (enabledRef.current && !manualRef.current)
+      setActive(sceneAtProgress(value));
+  });
+  const pause = () => {
+    manualRef.current = true;
+    setManual(true);
+  };
+  const select = (module: Module) => {
+    pause();
+    setActive(module);
+  };
+  const resume = () => {
+    manualRef.current = false;
+    setManual(false);
+    setActive(sceneAtProgress(scrollYProgress.get()));
+  };
+  const captions: Record<Module, string> = {
+    Home: "A source behind every number.",
+    Banking: "Accounts, deposits and ownership. In one clear view.",
+    Spending: "A month of statements. Reconciled, then understood.",
+    Investments: "The holdings you own. The history behind them.",
+    "Cards & Rewards": "Open your wallet. Give every currency its own context.",
+    "Trips & Goals": "From the first idea to the payment behind a booking.",
+  };
   return (
-    <section className="hero section-wrap" ref={target}>
-      <motion.div className="hero-filament" style={{ y }} aria-hidden="true">
-        <picture>
-          <source
-            media="(min-width: 761px)"
-            srcSet={heroImage.srcSet}
-            sizes={heroImage.sizes}
-          />
-          <Image
-            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-            alt=""
-            width={1896}
-            height={830}
-            unoptimized
-            loading="eager"
-            fetchPriority="high"
-          />
-        </picture>
-      </motion.div>
-      <div className="hero-intro">
-        <div>
-          <p className="eyebrow">
-            <span className="status-dot" /> YOUR MONEY. YOUR PERSPECTIVE.
-          </p>
-          <h1>
-            <span className="sr-only">Your financial life. Connected.</span>
-            <span aria-hidden="true">Your financial life.</span>
-            <Morph />
-          </h1>
-        </div>
-        <div className="hero-copy">
-          <p>
-            Your accounts, investments, rewards and plans.
-            <br className="desktop-break" /> One workspace that makes the
-            connections.
-          </p>
-          <div className="actions">
-            <a className="button" href="#workspace">
-              Explore the workspace <ArrowDown size={16} />
-            </a>
-            <a className="text-link" href="#spending">
-              See how it works <ArrowRight size={16} />
-            </a>
+    <div
+      ref={target}
+      className={`hero-tour ${enabled ? "tour-enabled" : ""}`}
+      data-tour-enabled={enabled}
+      data-active-scene={active}
+    >
+      <section className="hero section-wrap">
+        <motion.div className="hero-filament" style={{ y }} aria-hidden="true">
+          <picture>
+            <source
+              media="(min-width:761px)"
+              srcSet={heroImage.srcSet}
+              sizes={heroImage.sizes}
+            />
+            <Image
+              src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+              alt=""
+              width={1896}
+              height={830}
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+            />
+          </picture>
+        </motion.div>
+        <div className="hero-intro">
+          <div>
+            <p className="eyebrow">
+              <span className="status-dot" />
+              YOUR MONEY. YOUR PERSPECTIVE.
+            </p>
+            <h1>
+              <span className="sr-only">Your financial life. Connected.</span>
+              <span aria-hidden="true">Your financial life.</span>
+              <Morph
+                phrase={
+                  active === "Home"
+                    ? undefined
+                    : (
+                        {
+                          Banking: "Accounted for.",
+                          Spending: "Understood.",
+                          Investments: "In perspective.",
+                          "Cards & Rewards": "More rewarding.",
+                          "Trips & Goals": "Within reach.",
+                        } as Record<string, string>
+                      )[active]
+                }
+              />
+            </h1>
+          </div>
+          <div className="hero-copy">
+            <p>
+              Your accounts, investments, rewards and plans.
+              <br className="desktop-break" /> One workspace that makes the
+              connections.
+            </p>
+            <div className="actions">
+              <a className="button" href="#workspace">
+                Explore the workspace <ArrowDown size={16} />
+              </a>
+              <a className="text-link" href="#connected">
+                See the connections <ArrowRight size={16} />
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-      <motion.div
-        initial={{ opacity: 1, y: 24, rotateX: 3 }}
-        animate={{ opacity: 1, y: 0, rotateX: 0 }}
-        transition={{ duration: 0.9, delay: 0.15 }}
-        className="workspace-entrance"
-      >
-        <Workspace />
-      </motion.div>
-      <div className="hero-caption">
-        <span>
-          <Fingerprint size={15} /> Personal finance, with a sense of ownership.
-        </span>
-        <span>Every balance has a source. Every plan has a place.</span>
-      </div>
-    </section>
+        <motion.div
+          className="workspace-entrance"
+          initial={{ y: 20, rotateX: 2 }}
+          animate={{ y: 0, rotateX: 0 }}
+          transition={{ duration: 0.9 }}
+          onPointerDownCapture={(e) => {
+            if (
+              (e.target as Element).closest("button,input,select,.wallet-card")
+            )
+              pause();
+          }}
+          onFocusCapture={(e) => {
+            if (
+              (e.target as Element).closest("button,input,select,.wallet-card")
+            )
+              pause();
+          }}
+        >
+          <Workspace activeModule={active} onModuleChange={select} />
+        </motion.div>
+        <div className="tour-bar">
+          <div className="tour-scene">
+            <span>
+              {String(modules.findIndex((m) => m.name === active) + 1).padStart(
+                2,
+                "0",
+              )}{" "}
+              / 06
+            </span>
+            <motion.p key={active} initial={{ y: 8 }} animate={{ y: 0 }}>
+              {captions[active]}
+            </motion.p>
+          </div>
+          {enabled ? (
+            <div className="tour-controls">
+              {manual ? (
+                <button className="text-link" onClick={resume}>
+                  Resume scroll tour <ArrowDown size={13} />
+                </button>
+              ) : (
+                <span className="scroll-cue">
+                  <i />
+                  Scroll to explore
+                </span>
+              )}
+              <a className="text-link" href="#connected">
+                Skip tour <ArrowRight size={13} />
+              </a>
+            </div>
+          ) : (
+            <span className="small-muted">Choose a module to explore</span>
+          )}
+          <motion.div
+            className="tour-progress"
+            style={{ scaleX: progress }}
+            aria-hidden="true"
+          />
+        </div>
+      </section>
+    </div>
   );
 }
-export function Workspace() {
-  const [active, setActive] = useState<Module>("Home");
+export function Workspace({
+  activeModule,
+  onModuleChange,
+}: {
+  activeModule?: Module;
+  onModuleChange?: (module: Module) => void;
+}) {
+  const [localModule, setLocalModule] = useState<Module>("Home");
+  const active = activeModule ?? localModule;
+  const setActive = (module: Module) => {
+    setLocalModule(module);
+    onModuleChange?.(module);
+  };
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const uid = useId();
   const views: Record<Module, React.ReactNode> = {
@@ -352,11 +408,11 @@ export function Workspace() {
         </div>
 
         <motion.div
+          className="workspace-scene"
           key={active}
-          initial={{ y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-
-          transition={{ duration: 0.18 }}
+          initial={{ x: 24, filter: "blur(3px)" }}
+          animate={{ x: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.35 }}
         >
           {views[active]}
         </motion.div>
@@ -386,7 +442,9 @@ function Stat({
   return (
     <div className={`stat ${cx(accent, "stat-primary")}`}>
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong>
+        <AnimatedAmount value={value} />
+      </strong>
       {detail && <small>{detail}</small>}
     </div>
   );
@@ -970,156 +1028,6 @@ export function InvestmentView({ compact = false }: { compact?: boolean }) {
     </div>
   );
 }
-const infiniaTerms =
-  "https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/personal-banking/discover-products/cards/credit-cards/infinia-credit-card/rewards-points-program-terms-and-conditions.pdf";
-export function RewardsView({ compact = false }: { compact?: boolean }) {
-  const [points, setPoints] = useState(3000);
-  const reduced = useReducedMotion();
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const rotateX = useSpring(pointerX, { stiffness: 180, damping: 24 });
-  const rotateY = useSpring(pointerY, { stiffness: 180, damping: 24 });
-  const result = travelRedemption(points, 500000);
-  return (
-    <div className={`rewards-view ${cx(compact, "compact")}`}>
-      <div className="card-side">
-        <motion.div
-          className="card-art"
-          style={{ rotateX, rotateY }}
-          onPointerMove={(e) => {
-            if (reduced || e.pointerType !== "mouse") return;
-            const r = e.currentTarget.getBoundingClientRect();
-            pointerX.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
-            pointerY.set(((e.clientX - r.left) / r.width - 0.5) * 12);
-          }}
-          onPointerLeave={() => {
-            pointerX.set(0);
-            pointerY.set(0);
-          }}
-        >
-          <Image
-            src="/media/infinia-metal.png"
-            alt="Illustration of the graphite HDFC Bank INFINIA Metal card"
-            width={1536}
-            height={1024}
-            sizes="(max-width: 700px) 340px, 480px"
-          />
-        </motion.div>
-        <div className="card-caption">
-          <span>HDFC Bank</span>
-          <strong>INFINIA Metal</strong>
-          <span>Currency: Reward Points</span>
-        </div>
-      </div>
-      <div className="redemption-panel">
-        <p className="eyebrow">
-          <CreditCard size={14} /> CARDS & REWARDS
-        </p>
-        <h3>Same points. Different possibilities.</h3>
-        <div className="points-control">
-          <label htmlFor={compact ? "workspace-points" : "story-points"}>
-            Reward Points to compare{" "}
-            <strong>{points.toLocaleString("en-IN")}</strong>
-          </label>
-          <input
-            id={compact ? "workspace-points" : "story-points"}
-            aria-label="Reward Points to compare"
-            type="range"
-            min="1000"
-            max="9000"
-            step="1000"
-            value={points}
-            onChange={(e) => setPoints(Number(e.target.value))}
-          />
-          <div className="point-presets">
-            {[1000, 3000, 9000].map((p) => (
-              <button
-                key={p}
-                aria-pressed={points === p}
-                onClick={() => setPoints(p)}
-              >
-                {p.toLocaleString("en-IN")}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="conversion-route">
-          <span>Reward Points</span>
-          <motion.span
-            key={points}
-            initial={{ x: -15, opacity: 1 }}
-            animate={{ x: 0, opacity: 1 }}
-          >
-            <ArrowRight size={22} />
-          </motion.span>
-          <span>SmartBuy flights & hotels</span>
-        </div>
-        <div className="redemption-values" aria-live="polite">
-          <div>
-            <span>Eligible travel value</span>
-            <strong>{formatINR(result.valuePaise / 100)}</strong>
-            <small>₹1 per point used</small>
-          </div>
-          <div>
-            <span>Statement cashback</span>
-            <strong>
-              {result.cashbackEligible
-                ? `Up to ${formatINR(result.cashbackPaise / 100)}`
-                : "Min. 1,665 RP"}
-            </strong>
-            <small>
-              {result.cashbackEligible
-                ? "Up to ₹0.30 per point"
-                : "Below cashback minimum"}
-            </small>
-          </div>
-        </div>
-        <div className="booking-cap">
-          <SourceRow label="Eligible booking" value="₹5,000" />
-          <SourceRow
-            label={`Points used (${result.usedPoints.toLocaleString("en-IN")} RP)`}
-            value={formatINR(result.valuePaise / 100)}
-          />
-          <SourceRow
-            label="Remaining fare to pay"
-            value={formatINR(result.payablePaise / 100)}
-          />
-          {result.remainingPoints > 0 && (
-            <p className="jade">
-              {result.remainingPoints.toLocaleString("en-IN")} points remain in
-              your wallet.
-            </p>
-          )}
-        </div>
-        <p className="fine-print">
-          Points cover up to 70% of an eligible booking. Taxes, fees,
-          availability and issuer conditions apply. Travel value is distinct
-          from cashback.{" "}
-          <a href={infiniaTerms} target="_blank" rel="noreferrer">
-            Issuer terms <ArrowUpRight size={11} />
-          </a>{" "}
-          ·{" "}
-          <a
-            href="https://www.hdfc.bank.in/credit-cards/infinia-credit-card"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Value rates
-          </a>{" "}
-          ·{" "}
-          <a
-            href="https://www.hdfc.bank.in/content/dam/hdfcbankpws/in/en/pdf/forms-centre/credit-cards/Rewards%20Redemption%20Form.pdf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Cashback minimum
-          </a>{" "}
-          · checked 13 Nov 2026.
-        </p>
-      </div>
-    </div>
-  );
-}
 export function TripView({ compact = false }: { compact?: boolean }) {
   const [booking, setBooking] = useState(0);
   const { budget, setBudget, linked } = useFinances();
@@ -1531,7 +1439,9 @@ export function StoryHeading({
     <div className="story-heading">
       <div>
         <p className="eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
+        <h2>
+          <WordReveal>{title}</WordReveal>
+        </h2>
       </div>
       <p>{children}</p>
     </div>

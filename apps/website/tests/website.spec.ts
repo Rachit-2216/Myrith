@@ -87,6 +87,7 @@ test("INFINIA route applies the booking cap and cashback minimum", async ({
 }) => {
   await page.goto("/");
   const rewards = page.locator("#rewards");
+  await rewards.getByRole("button", { name: "INFINIA", exact: true }).click();
   await expect(rewards.locator(".redemption-values")).toContainText("₹3,000");
   await expect(rewards.locator(".redemption-values")).toContainText("₹900");
   await rewards.getByRole("button", { name: "9,000", exact: true }).click();
@@ -222,7 +223,9 @@ test("phone navigation and recomposed modules work without horizontal scrolling"
     await expect(selector).toHaveValue(name);
     expect(
       await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
       ),
     ).toBe(true);
   }
@@ -241,12 +244,14 @@ test("responsive widths and reduced motion keep content readable", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [360, 390, 768, 1024, 1366, 1440, 1920]) {
+  for (const width of [320, 360, 390, 768, 1024, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     expect(
       await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
       ),
       `${width}px overflow`,
     ).toBe(true);
@@ -342,4 +347,202 @@ test("normal and reduced-motion routes hydrate without console errors", async ({
     }
   }
   expect(errors).toEqual([]);
+});
+
+test("scroll tour fits every desktop scene, reverses and yields to manual interaction", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const modules = [
+    "Home",
+    "Banking",
+    "Spending",
+    "Investments",
+    "Cards & Rewards",
+    "Trips & Goals",
+  ];
+  for (const size of [
+    { width: 1200, height: 740 },
+    { width: 1366, height: 768 },
+    { width: 1536, height: 752 },
+    { width: 1920, height: 900 },
+  ]) {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    const tour = page.locator(".hero-tour");
+    await expect(tour).toHaveAttribute("data-tour-enabled", "true");
+    for (const i of [0, 1, 2, 3, 4, 5, 3, 1, 0]) {
+      await page.evaluate((index) => {
+        const el = document.querySelector(".hero-tour")!;
+        const top = el.getBoundingClientRect().top + scrollY;
+        window.scrollTo({
+          top: top + ((el.clientHeight - innerHeight) * (index + 0.45)) / 6,
+          behavior: "instant",
+        });
+      }, i);
+      await expect(tour).toHaveAttribute("data-active-scene", modules[i]);
+      const bounds = await page.locator("#workspace").evaluate((el) => {
+        const frame = el.getBoundingClientRect();
+        const content = el.querySelector(".workspace-scene")!;
+        const bottom = el
+          .querySelector(".workspace-bottom")!
+          .getBoundingClientRect().top;
+        const overflow = [
+          ...content.querySelectorAll(
+            "button,select,input,h3,p,strong,.fine-print",
+          ),
+        ]
+          .filter(
+            (e) =>
+              e.getClientRects().length &&
+              getComputedStyle(e).visibility !== "hidden",
+          )
+          .filter((e) => e.getBoundingClientRect().bottom > bottom + 2)
+          .map((e) => e.textContent?.slice(0, 60));
+        return {
+          top: frame.top,
+          bottom: frame.bottom,
+          overflow,
+          horizontal:
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        };
+      });
+      expect(bounds.top).toBeGreaterThanOrEqual(69);
+      expect(bounds.bottom).toBeLessThanOrEqual(size.height - 25);
+      expect(
+        bounds.overflow,
+        `${size.width} ${modules[i]} clipped content`,
+      ).toEqual([]);
+      expect(bounds.horizontal).toBe(false);
+      if (i === 4) {
+        const wallet = page.locator("#workspace");
+        const face = await wallet.locator(".front-card").boundingBox();
+        await page.mouse.click(
+          face!.x + face!.width / 2,
+          face!.y + face!.height / 2,
+        );
+        await expect(
+          page.getByRole("button", { name: "Resume scroll tour" }),
+        ).toBeVisible();
+        for (const name of ["INFINIA", "Axis ATLAS", "Amex"]) {
+          await wallet.getByRole("button", { name, exact: true }).click();
+          if (name === "INFINIA")
+            await wallet
+              .getByRole("button", { name: "9,000", exact: true })
+              .click();
+          const fits = await wallet.evaluate((el) => {
+            const edge = el
+              .querySelector(".workspace-bottom")!
+              .getBoundingClientRect().top;
+            return [
+              ...el.querySelectorAll(
+                ".wallet-detail button,.wallet-detail p,.wallet-detail strong",
+              ),
+            ]
+              .filter((e) => e.getClientRects().length)
+              .every((e) => e.getBoundingClientRect().bottom <= edge + 2);
+          });
+          expect(fits, `${name} expanded details must fit`).toBe(true);
+        }
+        await wallet
+          .getByRole("button", { name: "Close card details" })
+          .click();
+        await page.getByRole("button", { name: "Resume scroll tour" }).click();
+      }
+    }
+    await page
+      .locator("#workspace")
+      .getByRole("tab", { name: "Cards & Rewards", exact: true })
+      .click();
+    await page.evaluate(() =>
+      window.scrollBy({ top: 300, behavior: "instant" }),
+    );
+    await expect(tour).toHaveAttribute("data-active-scene", "Cards & Rewards");
+    await page.getByRole("button", { name: "Resume scroll tour" }).click();
+    await expect(
+      page.getByRole("button", { name: "Resume scroll tour" }),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Skip tour", exact: true }).click();
+    await expect(page).toHaveURL(/#connected$/);
+  }
+  await page.setViewportSize({ width: 1100, height: 680 });
+  await page.goto("/");
+  await expect(page.locator(".hero-tour")).toHaveAttribute(
+    "data-tour-enabled",
+    "false",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".hero-tour")).toHaveAttribute(
+    "data-tour-enabled",
+    "false",
+  );
+  expect((await page.locator(".hero-tour").boundingBox())!.height).toBeLessThan(
+    1200,
+  );
+});
+
+test("issuer-aware wallet opens, converts and returns keyboard focus", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const wallet = page.locator("#rewards");
+  await expect(wallet.locator(".wallet-detail")).toHaveCount(0);
+  for (const name of ["INFINIA", "Axis ATLAS", "Amex"]) {
+    await wallet.getByRole("button", { name, exact: true }).click();
+    await expect(wallet.locator(".wallet-detail")).toBeVisible();
+    if (name === "INFINIA") {
+      await wallet
+        .getByRole("button", { name: "Transfer partners", exact: true })
+        .click();
+      await wallet
+        .getByRole("button", { name: "Accor Live Limitless", exact: true })
+        .click();
+      await expect(wallet.locator(".transfer-equation")).toContainText("1,500");
+    } else {
+      await expect(wallet.locator(".transfer-equation")).toContainText(
+        name === "Amex" ? "Membership Rewards points" : "EDGE Miles",
+      );
+      await expect(wallet.locator(".transfer-equation")).toContainText(
+        name === "Amex" ? "3,000" : "6,000",
+      );
+    }
+    const result = await new AxeBuilder({ page })
+      .include("#rewards")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(
+      result.violations,
+      JSON.stringify(
+        result.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => n.target),
+        })),
+      ),
+    ).toEqual([]);
+  }
+  await expect(wallet).toContainText("expired promotional bonus is excluded");
+  await wallet
+    .getByRole("button", { name: "Close card details" })
+    .press("Escape");
+  await expect(
+    wallet.getByRole("button", {
+      name: "Amex",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await wallet.getByRole("button", { name: "Axis ATLAS", exact: true }).click();
+  await expect(
+    wallet.getByRole("button", { name: "Close card details" }),
+  ).toBeFocused();
+  await wallet
+    .getByRole("button", { name: "Close card details" })
+    .press("Escape");
+  await expect(
+    wallet.getByRole("button", { name: "Axis ATLAS", exact: true }),
+  ).toBeFocused();
 });
