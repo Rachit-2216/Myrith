@@ -36,10 +36,12 @@ const test = base.extend<Fixtures>({
       ),
     );
     environment.MYRITH_DEV_USER_DATA = userData;
+    // The default executable resolver also installs Playwright's readiness
+    // loader. An explicit path skips it and races app startup against CDP.
     const app = await _electron.launch({
-      executablePath: electronPath,
       args: [appRoot],
       env: environment,
+      timeout: 20_000,
     });
     try {
       const page = await app.firstWindow();
@@ -61,6 +63,11 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
   desktop,
 }) => {
   const { app, page } = desktop;
+  expect(
+    await app.evaluate(
+      () => typeof Reflect.get(globalThis, "__playwright_run"),
+    ),
+  ).toBe("function");
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.context().setOffline(true);
