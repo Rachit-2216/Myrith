@@ -450,14 +450,12 @@ test("scroll tour fits every desktop scene, reverses and yields to manual intera
           .getByRole("button", { name: "Close card details" })
           .click();
         await page.getByRole("button", { name: "Resume scroll tour" }).click();
-        await expect(tour).toHaveAttribute("data-tour-seeking", "false");
       }
     }
     await page
       .locator("#workspace")
       .getByRole("tab", { name: "Cards & Rewards", exact: true })
       .click();
-    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
     await expect(tour).toHaveAttribute("data-tour-paused", "false");
     await page.mouse.wheel(0, 600);
     await expect(tour).toHaveAttribute("data-active-scene", "Trips & Goals");
@@ -558,7 +556,6 @@ test("hero tab navigation seeks its chapter and preserves native scroll continui
     ["Banking", "Spending"],
   ] as const) {
     await app.getByRole("tab", { name: module, exact: true }).click();
-    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
     await expect(tour).toHaveAttribute("data-active-scene", module);
     await expect(tour).toHaveAttribute("data-tour-paused", "false");
     const physical = await tour.evaluate((el) =>
@@ -578,36 +575,28 @@ test("hero tab navigation seeks its chapter and preserves native scroll continui
     ["End", "Trips & Goals"],
     ["Home", "Home"],
   ] as const) {
-    await tour.evaluate((el) => {
-      const seen: string[] = [];
-      el.setAttribute("data-seek-trace", "[]");
-      const observer = new MutationObserver(() => {
-        const scene = el.getAttribute("data-active-scene")!;
-        if (seen.at(-1) !== scene) seen.push(scene);
-        el.setAttribute("data-seek-trace", JSON.stringify(seen));
-        if (el.getAttribute("data-tour-seeking") === "false")
-          observer.disconnect();
-      });
-      observer.observe(el, {
-        attributes: true,
-        attributeFilter: ["data-active-scene", "data-tour-seeking"],
-      });
-    });
     await app.getByRole("tab", { selected: true }).press(key);
-    await expect(tour).toHaveAttribute("data-tour-seeking", "false");
     await expect(tour).toHaveAttribute("data-active-scene", destination);
-    expect(JSON.parse((await tour.getAttribute("data-seek-trace"))!)).toEqual([
-      destination,
-    ]);
+    const position = await tour.evaluate((el) =>
+      Math.floor(
+        ((scrollY - (el.getBoundingClientRect().top + scrollY)) /
+          (el.clientHeight - innerHeight)) *
+          6,
+      ),
+    );
+    expect(position).toBe(destination === "Home" ? 0 : 5);
   }
   await app
     .getByRole("tab", { name: "Cards & Rewards", exact: true })
     .press("ArrowLeft");
-  await expect(tour).toHaveAttribute("data-tour-seeking", "false");
   await expect(tour).toHaveAttribute("data-active-scene", "Investments");
   await app.getByRole("tab", { name: "Home", exact: true }).click();
   await app.getByRole("tab", { name: "Cards & Rewards", exact: true }).click();
-  await expect(tour).toHaveAttribute("data-tour-seeking", "false");
+  await expect(tour).toHaveAttribute("data-active-scene", "Cards & Rewards");
+  await app.getByRole("tab", { name: "Home", exact: true }).click();
+  await app.getByRole("tab", { name: "Investments", exact: true }).click();
+  await page.mouse.move(900, 500);
+  await page.mouse.wheel(0, 600);
   await expect(tour).toHaveAttribute("data-active-scene", "Cards & Rewards");
   await app.getByRole("button", { name: "INFINIA", exact: true }).click();
   await expect(tour).toHaveAttribute("data-tour-paused", "true");

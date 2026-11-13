@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   useMotionValueEvent,
   useScroll,
@@ -17,28 +17,14 @@ export function useWorkspaceTour() {
   const [active, setActive] = useState<WorkspaceModule>("Home");
   const [enabled, setEnabled] = useState(false);
   const [manual, setManual] = useState(false);
-  const [seeking, setSeeking] = useState(false);
   const enabledRef = useRef(false);
   const manualRef = useRef(false);
-  const seekRef = useRef(false);
-  const frame = useRef(0);
   const { scrollYProgress } = useScroll({
     target,
     offset: ["start start", "end end"],
   });
   const progress = useSpring(scrollYProgress, { stiffness: 170, damping: 32 });
   const y = useTransform(progress, [0, 1], [0, 90]);
-  const cancelSeek = useCallback(() => {
-    cancelAnimationFrame(frame.current);
-    if (seekRef.current)
-      window.scrollTo({
-        top: window.scrollY,
-        left: window.scrollX,
-        behavior: "instant",
-      });
-    seekRef.current = false;
-    setSeeking(false);
-  }, []);
   useEffect(() => {
     const query = window.matchMedia(
       "(min-width:1200px) and (min-height:740px) and (prefers-reduced-motion:no-preference)",
@@ -46,19 +32,16 @@ export function useWorkspaceTour() {
     const update = () => {
       enabledRef.current = query.matches;
       setEnabled(query.matches);
-      if (!query.matches) cancelSeek();
     };
     update();
     query.addEventListener("change", update);
     return () => {
       query.removeEventListener("change", update);
-      cancelAnimationFrame(frame.current);
     };
-  }, [cancelSeek]);
+  }, []);
   useEffect(() => {
     const interrupt = () => {
       if (!enabledRef.current) return;
-      cancelSeek();
       manualRef.current = false;
       setManual(false);
     };
@@ -91,18 +74,16 @@ export function useWorkspaceTour() {
       window.removeEventListener("touchstart", interrupt);
       window.removeEventListener("keydown", key);
     };
-  }, [cancelSeek]);
+  }, []);
   useMotionValueEvent(scrollYProgress, "change", (value) => {
-    if (enabledRef.current && !manualRef.current && !seekRef.current)
+    if (enabledRef.current && !manualRef.current)
       setActive(sceneAtProgress(value));
   });
   const pause = () => {
-    cancelSeek();
     manualRef.current = true;
     setManual(true);
   };
   const select = (module: WorkspaceModule) => {
-    cancelSeek();
     setActive(module);
     manualRef.current = false;
     setManual(false);
@@ -112,21 +93,8 @@ export function useWorkspaceTour() {
     const destination =
       top +
       (element.clientHeight - window.innerHeight) * progressForScene(module);
-    seekRef.current = true;
-    setSeeking(true);
-    const started = performance.now();
-    const settle = () => {
-      if (
-        Math.abs(window.scrollY - destination) < 1.5 ||
-        performance.now() - started > 1800
-      ) {
-        seekRef.current = false;
-        setSeeking(false);
-        setActive(sceneAtProgress(scrollYProgress.get()));
-      } else frame.current = requestAnimationFrame(settle);
-    };
-    window.scrollTo({ top: destination, behavior: "smooth" });
-    frame.current = requestAnimationFrame(settle);
+    // Visual scene transitions animate independently; native scrolling is ready immediately.
+    window.scrollTo({ top: destination, behavior: "instant" });
   };
   const resume = () => select(active);
   return {
@@ -134,7 +102,6 @@ export function useWorkspaceTour() {
     active,
     enabled,
     manual,
-    seeking,
     progress,
     y,
     select,

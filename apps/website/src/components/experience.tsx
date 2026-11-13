@@ -117,7 +117,6 @@ export function HeroExperience() {
     active,
     enabled,
     manual,
-    seeking,
     progress,
     y,
     select,
@@ -138,7 +137,6 @@ export function HeroExperience() {
       className={`hero-tour ${enabled ? "tour-enabled" : ""}`}
       data-tour-enabled={enabled}
       data-active-scene={active}
-      data-tour-seeking={seeking}
       data-tour-paused={manual}
     >
       <section className="hero section-wrap">
