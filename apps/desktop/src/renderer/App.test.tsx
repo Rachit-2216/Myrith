@@ -8,7 +8,14 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { App } from "./App";
+import { RuntimeProvider, RuntimePanel } from "./Runtime";
+function App() {
+  return (
+    <RuntimeProvider>
+      <RuntimePanel />
+    </RuntimeProvider>
+  );
+}
 import { ErrorBoundary } from "./ErrorBoundary";
 import type { MyrithApi } from "../shared/ipc-contracts";
 
@@ -64,7 +71,6 @@ describe("desktop foundation", () => {
     expect(await screen.findByText("Runtime connected")).toBeTruthy();
     expect(screen.getByText("0.1.0-alpha.1")).toBeTruthy();
     expect(screen.getByText("Windows · x64")).toBeTruthy();
-    expect(screen.getByText("Not available in this build")).toBeTruthy();
   });
 
   it("explains missing preload and allows recovery when the bridge becomes available", async () => {

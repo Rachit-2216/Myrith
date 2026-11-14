@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+vi.mock("./App", () => ({ App: () => null }));
 
 it("shows a static recovery screen when the React mount point is missing", async () => {
   document.body.replaceChildren();

@@ -1,0 +1,156 @@
+export type ProviderGroup = "cloud" | "agents" | "local";
+export type ProviderDefinition = {
+  id: string;
+  name: string;
+  mark: string;
+  group: ProviderGroup;
+  description: string;
+  interface: string;
+  auth: string;
+  reference: string;
+};
+export const providers: readonly ProviderDefinition[] = [
+  {
+    id: "openai",
+    name: "OpenAI",
+    mark: "OA",
+    group: "cloud",
+    description: "Hosted inference through the official API.",
+    interface: "Official API adapter",
+    auth: "MYRITH-owned API credential · secure storage required",
+    reference: "developers.openai.com",
+  },
+  {
+    id: "gemini",
+    name: "Google Gemini",
+    mark: "G",
+    group: "cloud",
+    description: "Google’s hosted model API.",
+    interface: "Gemini API adapter",
+    auth: "Official API credential · secure storage required",
+    reference: "ai.google.dev",
+  },
+  {
+    id: "claude",
+    name: "Anthropic Claude",
+    mark: "A",
+    group: "cloud",
+    description: "Hosted inference through Anthropic’s API.",
+    interface: "Anthropic API adapter",
+    auth: "Official API credential · secure storage required",
+    reference: "platform.claude.com",
+  },
+  {
+    id: "openrouter",
+    name: "OpenRouter",
+    mark: "OR",
+    group: "cloud",
+    description: "An explicit gateway choice for hosted models.",
+    interface: "OpenRouter API adapter",
+    auth: "Gateway credential · per-provider data consent required",
+    reference: "openrouter.ai/docs",
+  },
+  {
+    id: "groq",
+    name: "Groq",
+    mark: "GQ",
+    group: "cloud",
+    description: "Hosted inference with model-specific capabilities.",
+    interface: "Groq API adapter",
+    auth: "Official API credential · secure storage required",
+    reference: "console.groq.com/docs",
+  },
+  {
+    id: "deepseek",
+    name: "DeepSeek",
+    mark: "DS",
+    group: "cloud",
+    description: "A separately authorized hosted model provider.",
+    interface: "DeepSeek API adapter",
+    auth: "Official API credential · secure storage required",
+    reference: "api-docs.deepseek.com",
+  },
+  {
+    id: "nim",
+    name: "NVIDIA NIM",
+    mark: "N",
+    group: "cloud",
+    description: "NVIDIA-hosted inference endpoints.",
+    interface: "NVIDIA API adapter",
+    auth: "Official API credential · secure storage required",
+    reference: "docs.api.nvidia.com",
+  },
+  {
+    id: "codex",
+    name: "OpenAI Codex",
+    mark: "CX",
+    group: "agents",
+    description:
+      "An agent harness with an application-owned permission boundary.",
+    interface: "SDK / app-server · adapter decision pending",
+    auth: "Official user-controlled authorization · no token copying",
+    reference: "developers.openai.com",
+  },
+  {
+    id: "antigravity",
+    name: "Google Antigravity",
+    mark: "AG",
+    group: "agents",
+    description: "Documented headless CLI and SDK integration paths.",
+    interface: "agy headless / SDK · compatibility unverified",
+    auth: "Official user-controlled authorization · IDE access is separate",
+    reference: "antigravity.google/docs",
+  },
+  {
+    id: "ollama",
+    name: "Ollama",
+    mark: "OL",
+    group: "local",
+    description: "Local inference through a verified local service.",
+    interface: "Ollama API adapter",
+    auth: "Endpoint and local service validation required",
+    reference: "docs.ollama.com",
+  },
+  {
+    id: "litellm",
+    name: "LiteLLM",
+    mark: "LL",
+    group: "local",
+    description: "A gateway whose upstream destinations need explicit review.",
+    interface: "LiteLLM proxy adapter",
+    auth: "Gateway credential and upstream policy verification required",
+    reference: "docs.litellm.ai",
+  },
+  {
+    id: "lmstudio",
+    name: "LM Studio",
+    mark: "LM",
+    group: "local",
+    description: "Local models exposed by a supported local server.",
+    interface: "Local server adapter",
+    auth: "Endpoint and server capabilities must be verified",
+    reference: "lmstudio.ai/docs",
+  },
+  {
+    id: "compatible",
+    name: "Compatible local endpoint",
+    mark: "<> ",
+    group: "local",
+    description:
+      "An OpenAI-style interface is a protocol, not a compatibility guarantee.",
+    interface: "Compatibility adapter · not implemented",
+    auth: "Local origin, protocol and model validation required",
+    reference: "User-supplied service documentation required",
+  },
+  {
+    id: "gateway",
+    name: "Custom gateway",
+    mark: "GW",
+    group: "local",
+    description:
+      "A deliberately configured route with declared upstream providers.",
+    interface: "Custom gateway · not implemented",
+    auth: "Destination, credential and data-routing review required",
+    reference: "User-supplied gateway documentation required",
+  },
+];

@@ -11,8 +11,8 @@ export default defineConfig({
     ["list"],
     [
       "json",
-      { outputFile: "../../local-qa/desktop-foundation/electron-results.json" },
+      { outputFile: "../../local-qa/desktop-workspace/electron-results.json" },
     ],
   ],
-  outputDir: "../../local-qa/desktop-foundation/electron-artifacts",
+  outputDir: "../../local-qa/desktop-workspace/electron-artifacts",
 });

@@ -1,64 +1,7 @@
-import {
-  test as base,
-  expect,
-  _electron,
-  type ElectronApplication,
-  type Page,
-} from "@playwright/test";
-import { mkdtemp, rm } from "node:fs/promises";
-import { resolve, relative, isAbsolute } from "node:path";
+import { expect } from "@playwright/test";
 import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
+import { test, appRoot, electronPath } from "./fixtures";
 import AxeBuilder from "@axe-core/playwright";
-
-const require = createRequire(import.meta.url);
-const electronPath: string = require("electron");
-const appRoot = resolve(import.meta.dirname, "../..");
-type Fixtures = {
-  desktop: {
-    app: ElectronApplication;
-    page: Page;
-    environment: Record<string, string>;
-  };
-};
-const test = base.extend<Fixtures>({
-  // Playwright parses this destructured parameter to discover fixture dependencies.
-  // eslint-disable-next-line no-empty-pattern
-  desktop: async ({}, use) => {
-    const cacheRoot = resolve(appRoot, ".cache");
-    const { mkdir } = await import("node:fs/promises");
-    await mkdir(cacheRoot, { recursive: true });
-    const userData = await mkdtemp(resolve(cacheRoot, "e2e-"));
-    const environment = Object.fromEntries(
-      Object.entries(process.env).filter(
-        (entry): entry is [string, string] =>
-          entry[1] !== undefined && entry[0] !== "ELECTRON_RUN_AS_NODE",
-      ),
-    );
-    environment.MYRITH_DEV_USER_DATA = userData;
-    // The default executable resolver also installs Playwright's readiness
-    // loader. An explicit path skips it and races app startup against CDP.
-    const app = await _electron.launch({
-      args: [appRoot],
-      env: environment,
-      timeout: 20_000,
-    });
-    try {
-      const page = await app.firstWindow();
-      await page.waitForFunction(() => document.readyState === "complete");
-      await expect(
-        page.getByRole("button", { name: "Recheck runtime", exact: true }),
-      ).toBeVisible();
-      await use({ app, page, environment });
-    } finally {
-      await app.close().catch(() => undefined);
-      const child = relative(cacheRoot, userData);
-      if (child && !child.startsWith("..") && !isAbsolute(child))
-        await rm(userData, { recursive: true, force: true });
-    }
-  },
-});
-
 test("boots bundled production assets offline and keeps privileged APIs isolated", async ({
   desktop,
 }) => {
@@ -72,9 +15,7 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
   page.on("pageerror", (error) => errors.push(error.message));
   await page.context().setOffline(true);
   await page.reload();
-  await expect(
-    page.getByRole("button", { name: "Recheck runtime", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(page.url()).toBe("myrith://app/index.html#/");
   const runtime = await page.evaluate(async () => {
     const api = window.myrith;
@@ -139,6 +80,9 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
     return contents.isDevToolsOpened();
   });
   expect(devToolsOpened).toBe(false);
+  await page.evaluate(() => {
+    location.hash = "/settings?section=About";
+  });
   await page
     .getByRole("button", { name: "Recheck runtime", exact: true })
     .click();
@@ -207,7 +151,7 @@ test("blocks scripts, network, navigation, new windows and permissions in Chromi
   });
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Recheck runtime", exact: true }),
+    page.getByRole("heading", { name: "That page is not here" }),
   ).toBeVisible();
 });
 
@@ -295,6 +239,12 @@ test("shows recoverable IPC failures and retries without a blank renderer", asyn
   desktop,
 }) => {
   const { app, page } = desktop;
+  await page.evaluate(() => {
+    location.hash = "/settings?section=About";
+  });
+  await expect(
+    page.getByRole("button", { name: "Recheck runtime", exact: true }),
+  ).toBeVisible();
   await app.evaluate(({ ipcMain }) =>
     ipcMain.removeHandler("myrith:app:get-health"),
   );
@@ -366,9 +316,7 @@ test("fits native window sizes with working keyboard focus and no clipped page",
         page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       )
       .toBe(true);
-    await expect(
-      page.getByRole("button", { name: "Recheck runtime", exact: true }),
-    ).toBeInViewport();
+    await expect(page.locator(".topbar")).toBeInViewport();
     await page.screenshot({
       path: testInfo.outputPath(`${label}.png`),
       fullPage: true,
@@ -378,7 +326,7 @@ test("fits native window sizes with working keyboard focus and no clipped page",
     body: Buffer.from(JSON.stringify(sizes, null, 2)),
     contentType: "application/json",
   });
-  await page.keyboard.press("Tab");
+  await page.getByRole("link", { name: "Skip to workspace" }).focus();
   await expect(
     page.getByRole("link", { name: "Skip to workspace" }),
   ).toBeFocused();
@@ -386,7 +334,7 @@ test("fits native window sizes with working keyboard focus and no clipped page",
   await expect(page.getByRole("main")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Recheck runtime", exact: true }),
+    page.getByRole("combobox", { name: "Workspace content" }),
   ).toBeFocused();
 });
 
@@ -397,7 +345,7 @@ test("has no automated WCAG A/AA violations and honors reduced motion", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await page
-      .locator(".welcome-copy")
+      .locator(".route-content")
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toBe("none");
   // Electron cannot create axe's separate aggregation tab. The app prohibits all

@@ -1,0 +1,339 @@
+.core-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.core-ledger {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.core-kicker {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.core-total {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(30px, 3.3vw, 46px);
+  line-height: 1.3;
+  letter-spacing: -0.045em;
+  display: block;
+}
+.core-summary {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-top: 2px solid var(--jade);
+  padding: 24px;
+  border-radius: var(--radius-md);
+}
+.core-summary p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.core-ledger-lines {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.core-ledger-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 12px;
+}
+.core-ledger-lines > div:last-child {
+  border: 0;
+  font-weight: 600;
+}
+.core-panel {
+  padding: 20px;
+}
+.core-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.core-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: none;
+}
+.core-inline-link:hover {
+  text-decoration: underline;
+}
+.core-subvalue {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.core-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.core-mini-grid > div {
+  padding: 15px 0;
+}
+.core-mini-grid strong {
+  font-size: 19px;
+  display: block;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.core-mini-grid small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.core-list-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+.core-list-button:hover {
+  background: var(--surface-hover);
+}
+.core-list-button strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.core-list-button small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.core-split-number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.core-filter-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--muted);
+}
+.core-selection {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  padding: 17px;
+  text-align: left;
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--text);
+  width: 100%;
+}
+.core-selection:hover {
+  border-color: var(--muted);
+}
+.core-selection[aria-pressed="true"] {
+  border-color: var(--jade);
+  box-shadow: inset 0 0 0 1px var(--jade);
+}
+.core-selection h3 {
+  font-size: 17px;
+  margin: 10px 0;
+}
+.core-selection small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.core-definitions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 8px 0;
+}
+.core-definitions dt {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.core-definitions dd {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.core-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--accent-wash);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.core-banner svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.core-partner {
+  border-bottom: 1px solid var(--line-soft);
+  padding: 14px 0;
+}
+.core-partner > .button {
+  width: 100%;
+  justify-content: space-between;
+}
+.core-partner-detail {
+  padding: 15px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.core-conversion {
+  font-family: var(--font-heading);
+  font-size: 25px;
+  color: var(--positive);
+}
+.core-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.core-gallery .credit-card-visual {
+  height: 100%;
+  min-height: 235px;
+}
+.core-gallery .card-art-description {
+  font-size: 10px;
+  line-height: 1.5;
+}
+.core-gallery .card-art-body h3 {
+  font-size: 17px;
+}
+.core-gallery .card-art-bottom {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.core-gallery .card-art-bottom strong {
+  font-size: 19px;
+}
+.core-rule-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+}
+.core-stacked-bar {
+  display: flex;
+  height: 13px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line-soft);
+  margin: 18px 0;
+}
+.core-stacked-bar span {
+  min-width: 1px;
+}
+.core-bar-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+.core-bar-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.core-goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.core-goal h3 {
+  font-size: 16px;
+}
+.core-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.core-comparison-note {
+  padding: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.core-nowrap {
+  white-space: nowrap;
+}
+.core-transaction-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.core-transaction-amount[data-kind="refund"],
+.core-transaction-amount[data-kind="income"] {
+  color: var(--positive);
+}
+.core-category-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-right: 9px;
+  background: var(--jade);
+}
+@media (max-width: 1200px) {
+  .core-gallery {
+    grid-template-columns: 1fr;
+  }
+  .core-gallery .credit-card-visual {
+    min-height: 235px;
+    max-width: none;
+  }
+  .core-gallery .card-art-body h3 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 1050px) {
+  .core-ledger {
+    grid-template-columns: 1fr;
+  }
+  .core-ledger-lines {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 8px 0 0;
+  }
+  .core-mini-grid {
+    grid-template-columns: 1fr;
+  }
+  .core-mini-grid > div {
+    padding: 10px 0;
+  }
+  .core-definitions {
+    gap: 15px;
+  }
+  .core-filter-count {
+    margin-left: 0;
+  }
+}

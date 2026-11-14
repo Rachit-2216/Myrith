@@ -37,3 +37,4 @@ local-qa/
 apps/desktop/.vite/
 apps/desktop/out/
 apps/desktop/.cache/
+**/graphify-out/
