@@ -6,7 +6,7 @@ import {spawnSync} from "node:child_process";
 import {test,appRoot} from "./fixtures";
 test.use({startInDemo:false,vaultDiagnostics:true});
 const passphrase="Synthetic verification passphrase 🔐 only";
-const marker="SYNTHETIC_PRIVATE_CANARY_银行_94823";
+const marker="SYNTHETIC_PRIVATE_CANARY_银行_94823".padEnd(80,"W");
 const backupPassphrase="Independent synthetic backup recovery phrase";
 async function create(page:import("@playwright/test").Page){
   await page.getByRole("button",{name:"Create personal vault",exact:true}).click();
@@ -30,6 +30,8 @@ test("offline encrypted persistence survives restart and lock revokes real IPC a
   const {app,page,environment}=desktop;const network:{privateMarker:boolean;external:boolean}[]=[];const logs:string[]=[];
   page.on("console",message=>logs.push(message.text()));page.on("request",request=>network.push({privateMarker:(request.url()+request.postData()).includes(marker),external:/^https?:/.test(request.url())}));
   await page.context().setOffline(true);await create(page);const authorized=await session(page);
+  await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0]!.setSize(980,680));
+  await expect.poll(()=>page.getByRole("heading",{level:1}).evaluate(element=>element.getBoundingClientRect().right<=innerWidth-16)).toBe(true);
   const written=await page.evaluate(async({authorized,marker})=>window.myrith!.vaultDiagnostics!.write({session:authorized,record:{id:"proof",description:marker,value:"12345"}}),{authorized,marker});
   expect(written.ok).toBe(true);
   const credential=await page.evaluate(async authorized=>window.myrith!.vaultDiagnostics!.credentialCheck({session:authorized}),authorized);expect(credential).toEqual({ok:true,data:true});
@@ -71,6 +73,7 @@ test("backup UI authenticates recovery and passphrase changes retain safe failur
   await page.getByLabel("Current passphrase",{exact:true}).fill(passphrase);await page.getByLabel("New vault passphrase",{exact:true}).fill(replacement);await page.getByLabel("Confirm passphrase",{exact:true}).fill(replacement);
   await page.getByRole("checkbox",{name:/old backups remain valid/}).check();await page.getByRole("dialog").getByRole("button",{name:"Change passphrase",exact:true}).click();
   await expect(page.getByText(/Vault passphrase changed/)).toBeVisible();await page.getByRole("button",{name:"Lock Now",exact:true}).first().click();
+  await expect(page.getByRole("heading",{name:"Welcome back",exact:true})).toBeVisible();
   const wrong=await page.evaluate(async()=>window.myrith!.vault!.restore({backupPassphrase:"wrong synthetic recovery phrase",newPassphrase:"new synthetic restored passphrase"}));
   expect(wrong).toMatchObject({ok:false,error:{code:"RESTORE_FAILED"}});
   await unlock(page,replacement);await page.getByRole("button",{name:"Lock Now",exact:true}).first().click();
@@ -80,6 +83,7 @@ test("backup UI authenticates recovery and passphrase changes retain safe failur
   await expect(page.getByRole("heading",{name:"Welcome back",exact:true})).toBeVisible();await unlock(page);
   const current=await session(page);expect(await page.evaluate(async current=>window.myrith!.vaultDiagnostics!.read({session:current,id:"backup"}),current)).toMatchObject({ok:true,data:{value:"42"}});
   const corrupt=Buffer.from(bytes);corrupt[corrupt.length-5]=corrupt[corrupt.length-5]!^1;await writeFile(path,corrupt);await page.getByRole("button",{name:"Lock Now",exact:true}).first().click();
+  await expect(page.getByRole("heading",{name:"Welcome back",exact:true})).toBeVisible();
   expect(await page.evaluate(async backupPassphrase=>window.myrith!.vault!.restore({backupPassphrase,newPassphrase:"new synthetic restored passphrase"}),backupPassphrase)).toMatchObject({ok:false,error:{code:"RESTORE_FAILED"}});
   await unlock(page);expect(outbound.some(Boolean)).toBe(false);expect(sensitiveLogs.some(Boolean)).toBe(false);await page.screenshot({path:info.outputPath("personal-settings-dark.png")});
 });
