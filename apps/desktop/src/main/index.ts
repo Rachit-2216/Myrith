@@ -36,6 +36,8 @@ import {workerStorageFactory} from "./vault/worker-client";
 import {CredentialStore} from "./vault/credentials";
 import {UiPreferenceStore} from "./vault/preferences";
 import {createVaultHandlers} from "./vault/ipc";
+import {createFinanceHandlers} from "./finance/ipc";
+import {qualifyFinancialCore} from "./finance/qualification";
 import {VAULT_CHANGED} from "../shared/vault-api";
 import {TEST_VAULT_CHANNELS,isTestRequest,type TestSecureRecord} from "../shared/vault-diagnostics";
 import {vaultFailure} from "../shared/vault-contracts";
@@ -285,6 +287,7 @@ async function start(): Promise<void> {
     confirmRestore:async()=>{const result=await dialog.showMessageBox(mainWindow!,{type:"warning",title:"Replace the active vault?",message:"Restore this backup as your active personal vault?",detail:"The current encrypted vault will be kept as one previous generation for recovery. Older internal rollback generations are removed. Exported backup files are not deleted.",buttons:["Cancel","Restore active vault"],defaultId:0,cancelId:0,noLink:true});return result.response===1;},
   });
   for(const [channel,handler] of Object.entries(handlers))ipcMain.handle(channel,handler);
+  for(const [channel,handler] of Object.entries(createFinanceHandlers({controller:vault,currentContents:()=>mainWindow && !mainWindow.isDestroyed()?mainWindow.webContents:null,devServerUrl,verifySynthetic:session=>qualifyFinancialCore(vault!,session,workerStorageFactory(path.join(__dirname,"vault-worker.cjs")),credentials)})))ipcMain.handle(channel,handler);
   if(!app.isPackaged && process.env.MYRITH_VAULT_TEST_MODE==="1"){
     for(const channel of Object.values(TEST_VAULT_CHANNELS))ipcMain.handle(channel,async(event,...args:unknown[])=>{
       if(!isTrustedSender(event,mainWindow?.webContents??null,devServerUrl))return vaultFailure("OPERATION_NOT_AUTHORIZED");

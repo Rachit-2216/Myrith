@@ -1,5 +1,9 @@
 import type { SecureTestRecord, SecurityEvent } from "./database";
+import type {FinanceOperation,DataClassification} from "@myrith/finance-core";
 export interface VaultStorage {
+  schemaVersion():Promise<number>;
+  upgradeFinance(profileId:string,classification:DataClassification):Promise<void>;
+  finance(operation:FinanceOperation,input:unknown):Promise<unknown>;
   profileName():Promise<string>;
   readTestRecord(id:string):Promise<SecureTestRecord|undefined>;
   writeTestRecord(record:SecureTestRecord):Promise<void>;
@@ -15,4 +19,4 @@ export interface VaultStorage {
   clearCredentials():Promise<void>;
   close():Promise<void>;
 }
-export type StorageFactory=(path:string,key:Buffer,create:boolean,name?:string)=>Promise<VaultStorage>;
+export type StorageFactory=(path:string,key:Buffer,create:boolean,name?:string,profileId?:string,classification?:DataClassification)=>Promise<VaultStorage>;

@@ -3,6 +3,7 @@ import { Badge, Button, Dialog, Select } from "../components/ui";
 import { Fact, SettingRow, SettingsCard } from "../settings/common";
 import { useOptionalVault } from "./Vault";
 import { VaultForm } from "./VaultForm";
+import {FinancialCoreSettings} from './FinancialCoreSettings';
 export function VaultSettings() {
   const vault = useOptionalVault();
   const [dialog, setDialog] = useState<"change" | "backup" | null>(null);
@@ -11,6 +12,7 @@ export function VaultSettings() {
   const personal = status?.workspace === "personal" && status.state === "UNLOCKED";
   const session = status?.profile ? {profileId:status.profile.id,epoch:status.epoch} : null;
   return <div className="stack settings-body">
+    <FinancialCoreSettings />
     <SettingsCard title="Protected local storage" description="Security is enforced by the trusted desktop runtime.">
       <Fact label="Workspace" value={personal ? "Personal vault" : "Demo · fictional data"} /><Fact label="Vault" value={status?.hasVault ? personal ? "Unlocked · encrypted SQLite storage" : "Locked · inaccessible from Demo" : "Not initialized"} /><Fact label="Unlock method" value="Passphrase only · no automatic OS unlock" />
       <Fact label="Credential protection" value={status?.credentialProtection ? "Operating-system protection available for internal credentials" : "Unavailable · credentials cannot be saved"} />

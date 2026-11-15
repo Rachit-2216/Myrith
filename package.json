@@ -4,7 +4,8 @@
   "private": true,
   "workspaces": [
     "apps/website",
-    "apps/desktop"
+    "apps/desktop",
+    "packages/finance-core"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @myrith/website",
@@ -23,7 +24,10 @@
     "package:desktop": "npm run package --workspace @myrith/desktop",
     "make:desktop": "npm run make --workspace @myrith/desktop",
     "clean:desktop": "npm run clean --workspace @myrith/desktop",
-    "inspect:desktop": "npm run inspect:package --workspace @myrith/desktop"
+    "inspect:desktop": "npm run inspect:package --workspace @myrith/desktop",
+    "typecheck:finance": "npm run typecheck --workspace @myrith/finance-core",
+    "lint:finance": "npm run lint --workspace @myrith/finance-core",
+    "test:finance": "npm run test --workspace @myrith/finance-core"
   },
   "engines": {
     "node": ">=22.19.0 <25"

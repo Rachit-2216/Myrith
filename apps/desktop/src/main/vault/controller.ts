@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, dirname, basename, isAbsolute, sep } from "node:path";
 import { lstat, readdir, unlink, realpath, rm } from "node:fs/promises";
 import { VaultError, type VaultSession, type VaultStatus, type VaultState, type WorkspaceKind, type VaultErrorCode } from "../../shared/vault-types";
 import { inspectEnvelope, open as decryptEnvelope, seal, validateNewPassphrase, VaultCryptoError, type EncryptedEnvelope } from "./crypto";
@@ -8,12 +8,13 @@ import type { StorageFactory, VaultStorage } from "./storage";
 import type { SecureTestRecord, SecurityEvent, SecurityEventName } from "./database";
 import { CredentialStore } from "./credentials";
 import { classifyRecord, EgressPolicy } from "./privacy";
+import {FinanceError,type FinanceOperation,type DataClassification} from "@myrith/finance-core";
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const MAX_DATABASE=32*1024*1024;
 const MAX_BACKUP=48*1024*1024;
 type Header={format:"myrith-vault";version:1;profileId:string;wrappedKey:EncryptedEnvelope};
-type Options={root:string;storage:StorageFactory;credentials:CredentialStore;harden?:(path:string)=>Promise<void>;now?:()=>number;clock?:()=>number;changed?:(status:VaultStatus)=>void;failpoint?:(point:"manifest"|"header"|"backup")=>void|Promise<void>};
+type Options={root:string;storage:StorageFactory;credentials:CredentialStore;classification?:DataClassification;harden?:(path:string)=>Promise<void>;now?:()=>number;clock?:()=>number;changed?:(status:VaultStatus)=>void;failpoint?:(point:"manifest"|"header"|"backup"|"upgrade")=>void|Promise<void>};
 function object(value:unknown,keys:readonly string[]):value is Record<string,unknown>{return !!value && typeof value==="object" && !Array.isArray(value) && Reflect.ownKeys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k));}
 function exactManifest(value:unknown){return object(value,["version","slot","previousSlot"]) && value.version===1 && typeof value.slot==="string" && uuid.test(value.slot) && (value.previousSlot===null || (typeof value.previousSlot==="string" && uuid.test(value.previousSlot) && value.previousSlot!==value.slot));}
 function header(value:unknown):Header {
@@ -22,7 +23,7 @@ function header(value:unknown):Header {
 }
 
 /** Sole authority for personal identity, lifecycle, sessions and decrypted keys.
- * Financial repositories and provider transports are deliberately absent. */
+ * Financial operations retain the same authorization boundary as vault work. */
 export class VaultController {
   readonly root:string;
   private state:VaultState="NOT_INITIALIZED";
@@ -83,7 +84,7 @@ export class VaultController {
   }
   private run<T>(code:VaultErrorCode,task:()=>Promise<T>):Promise<T>{
     if(this.busy)return Promise.reject(new VaultError("BUSY"));this.busy=true;
-    const result=task().catch(error=>{if(error instanceof VaultError)throw error;throw new VaultError(code);}).finally(()=>{this.busy=false;});
+    const result=task().catch(error=>{if(error instanceof VaultError||error instanceof FinanceError)throw error;throw new VaultError(code);}).finally(()=>{this.busy=false;});
     this.pending=result;return result;
   }
   private checkEpoch(epoch:number){if(epoch!==this.epoch)throw new VaultError("VAULT_LOCKED");}
@@ -150,7 +151,7 @@ export class VaultController {
       try {
         const slot=await this.slot();stagedSlot=slot.id;const profileId=randomUUID();
         const wrappedKey=await seal(key,passphrase,"key",profileId);this.checkEpoch(epoch);
-        database=await this.options.storage(join(slot.directory,"vault.sqlite"),key,true,name.trim());this.checkEpoch(epoch);
+        database=await this.options.storage(join(slot.directory,"vault.sqlite"),key,true,name.trim(),profileId,this.options.classification);this.checkEpoch(epoch);
         const metadata:Header={format:"myrith-vault",version:1,profileId,wrappedKey};
         await atomicWrite(join(slot.directory,"key.json"),Buffer.from(JSON.stringify(metadata)));this.checkEpoch(epoch);
         await this.commitSlot(slot.id,epoch);this.activeSlot=slot.id;stagedSlot=undefined;this.currentHeader=metadata;this.checkEpoch(epoch);
@@ -171,7 +172,8 @@ export class VaultController {
       try {
         key=await decryptEnvelope(this.currentHeader!.wrappedKey,passphrase,"key",this.currentHeader!.profileId);this.checkEpoch(epoch);
         const path=join(this.root,"slots",this.activeSlot!,"vault.sqlite");await readBounded(path,MAX_DATABASE);
-        try{database=await this.options.storage(path,key,false);}catch{throw new VaultError("VAULT_CORRUPTED");}
+        try{database=await this.options.storage(path,key,false,"",this.currentHeader!.profileId,this.options.classification);}catch{throw new VaultError("VAULT_CORRUPTED");}
+        if(await database.schemaVersion()===1)database=await this.upgradeLegacy(database,key,epoch);
         const name=await database.profileName();const minutes=await database.autoLockMinutes();
         for(const event of this.deferredEvents)await database.appendAudit(event);this.deferredEvents=[];
         const audit=await database.audit();this.checkEpoch(epoch);
@@ -188,6 +190,28 @@ export class VaultController {
   }
   private protectedOperation<T>(session:VaultSession,code:VaultErrorCode,operation:(database:VaultStorage)=>Promise<T>){
     this.assertSession(session);return this.run(code,async()=>{this.assertSession(session);const result=await operation(this.database!);this.assertSession(session);return result;});
+  }
+  async finance(session:VaultSession,operation:FinanceOperation,input:unknown){return this.protectedOperation(session,"STORAGE_UNAVAILABLE",db=>db.finance(operation,input));}
+  async qualifySynthetic<T>(session:VaultSession,task:(assertCurrent:()=>void)=>Promise<T>){return this.protectedOperation(session,"STORAGE_UNAVAILABLE",()=>task(()=>this.assertSession(session)));}
+  private async upgradeLegacy(original:VaultStorage,key:Buffer,epoch:number):Promise<VaultStorage>{
+    // A verified encrypted snapshot survives outside the migration candidate.
+    // The old generation is never migrated or replaced before manifest commit.
+    const profileId=this.currentHeader!.profileId;
+    const preserved=join(this.root,"slots",this.activeSlot!,`pre-upgrade-${randomUUID()}.sqlite`);
+    await original.snapshot(preserved);this.checkEpoch(epoch);
+    const proof=await this.options.storage(preserved,key,false,"",profileId,this.options.classification);
+    try{if(await proof.schemaVersion()!==1||!await proof.integrity())throw new Error("Invalid preserved generation");}finally{await proof.close();}
+    const slot=await this.slot();let candidate:VaultStorage|undefined;let committed=false;
+    try{
+      await atomicWrite(join(slot.directory,"vault.sqlite"),await readBounded(preserved,MAX_DATABASE));this.checkEpoch(epoch);
+      candidate=await this.options.storage(join(slot.directory,"vault.sqlite"),key,false,"",profileId,this.options.classification);
+      await this.options.failpoint?.("upgrade");this.checkEpoch(epoch);
+      await candidate.upgradeFinance(profileId,this.options.classification??"PRIVATE_FINANCIAL");this.checkEpoch(epoch);
+      if(await candidate.schemaVersion()!==2||!await candidate.integrity())throw new Error("Financial upgrade failed");
+      await atomicWrite(join(slot.directory,"key.json"),Buffer.from(JSON.stringify(this.currentHeader)));this.checkEpoch(epoch);
+      const retired=this.previousSlot;await this.commitSlot(slot.id,epoch);this.previousSlot=this.activeSlot;this.activeSlot=slot.id;committed=true;if(retired)this.retiredSlots.add(retired);
+      await original.close();return candidate;
+    }finally{if(!committed){await candidate?.close();await this.removeSlot(slot.id).catch(()=>undefined);}}
   }
   async writeSecureTestRecord(session:VaultSession,record:SecureTestRecord){return this.protectedOperation(session,"STORAGE_UNAVAILABLE",db=>db.writeTestRecord(record));}
   async readSecureTestRecord(session:VaultSession,id:string){return this.protectedOperation(session,"STORAGE_UNAVAILABLE",db=>db.readTestRecord(id));}
@@ -215,9 +239,17 @@ export class VaultController {
   async backupTo(session:VaultSession,destination:string,passphrase:string){
     if(!validateNewPassphrase(passphrase))throw new VaultError("INVALID_PASSPHRASE");
     return this.protectedOperation(session,"BACKUP_FAILED",async db=>{
+      // Native selection is trusted input, but must not overwrite the vault it
+      // is backing up. Resolve the parent to cover directory junction aliases.
+      const canonical=(path:string)=>process.platform==="win32"?path.toLowerCase():path;
+      const parent=canonical(await realpath(dirname(resolve(destination))));
+      const storage=canonical(await realpath(this.root));
+      const slots=canonical(await realpath(join(this.root,"slots")));
+      const fromSlots=relative(slots,parent);
+      if((parent===storage && ["active.json","ui-preferences.json"].includes(basename(destination).toLowerCase())) || !fromSlots || (fromSlots!==".." && !fromSlots.startsWith(`..${sep}`) && !isAbsolute(fromSlots)))throw new VaultError("BACKUP_FAILED");
       const path=join(this.root,"slots",this.activeSlot!,`snapshot-${randomUUID()}.sqlite`);let copy:VaultStorage|undefined;let payload:Buffer|undefined;let snapshot:Buffer|undefined;
       try {
-        await db.snapshot(path);this.assertSession(session);copy=await this.options.storage(path,this.key!,false);
+        await db.snapshot(path);this.assertSession(session);copy=await this.options.storage(path,this.key!,false,"",session.profileId,this.options.classification);
         await copy.clearCredentials();if(!await copy.integrity())throw new Error();await copy.close();copy=undefined;this.assertSession(session);
         snapshot=await readBounded(path,MAX_DATABASE);payload=Buffer.concat([Buffer.from("MRT1"),Buffer.from(session.profileId,"ascii"),this.key!,snapshot]);
         const envelope=await seal(payload,passphrase,"backup","portable-vault-backup");this.assertSession(session);
@@ -240,7 +272,13 @@ export class VaultController {
         key=Buffer.from(payload.subarray(40,72));const slot=await this.slot();stagedSlot=slot.id;
         const wrappedKey=await seal(key,newPassphrase,"key",profileId);this.checkEpoch(epoch);
         await atomicWrite(join(slot.directory,"vault.sqlite"),payload.subarray(72));
-        database=await this.options.storage(join(slot.directory,"vault.sqlite"),key,false);await database.clearCredentials();if(!await database.integrity())throw new Error();
+        database=await this.options.storage(join(slot.directory,"vault.sqlite"),key,false,"",profileId,this.options.classification);
+        if(await database.schemaVersion()===1){
+          const preserved=join(slot.directory,`pre-upgrade-${randomUUID()}.sqlite`);await database.snapshot(preserved);
+          const proof=await this.options.storage(preserved,key,false,"",profileId,this.options.classification);try{if(await proof.schemaVersion()!==1||!await proof.integrity())throw new Error();}finally{await proof.close();}
+          await this.options.failpoint?.("upgrade");this.checkEpoch(epoch);await database.upgradeFinance(profileId,this.options.classification??"PRIVATE_FINANCIAL");
+        }
+        this.checkEpoch(epoch);await database.clearCredentials();if(!await database.integrity())throw new Error();
         await database.appendAudit({event:"BACKUP_RESTORED",at:new Date(this.now()).toISOString()});await database.close();database=undefined;this.checkEpoch(epoch);
         const metadata:Header={format:"myrith-vault",version:1,profileId,wrappedKey};await atomicWrite(join(slot.directory,"key.json"),Buffer.from(JSON.stringify(metadata)));
         const retired=this.previousSlot;await this.commitSlot(slot.id,epoch);this.previousSlot=this.activeSlot;this.activeSlot=slot.id;if(retired)this.retiredSlots.add(retired);this.currentHeader=metadata;this.manifestFound=true;stagedSlot=undefined;this.state="LOCKED";this.events=[];this.deferredEvents=[];this.displayName="";this.emit();await this.cleanupSlots();

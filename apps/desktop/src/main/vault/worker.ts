@@ -1,12 +1,13 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { VaultDatabase, type SecureTestRecord, type SecurityEvent } from "./database";
+import {FinanceError,type FinanceOperation,type DataClassification} from "@myrith/finance-core";
 
 if(!parentPort)throw new Error("Storage worker requires a parent");
 const port=parentPort;
 const key=Buffer.from(workerData.key as Uint8Array);
 let database:VaultDatabase;
 try {
-  database=new VaultDatabase(workerData.path as string,key,workerData.create as boolean,workerData.name as string);
+  database=new VaultDatabase(workerData.path as string,key,workerData.create as boolean,workerData.name as string,workerData.profileId as string|undefined,workerData.classification as DataClassification);
   port.postMessage({id:0,ok:true});
 } catch {port.postMessage({id:0,ok:false});port.close();}
 finally {key.fill(0); (workerData.key as Uint8Array).fill(0);}
@@ -15,6 +16,9 @@ port.on("message",(message:{id:number;operation:string;args:unknown[]})=>{
     let result:unknown;
     const a=message.args;
     switch(message.operation) {
+      case "schemaVersion":result=database.schemaVersion();break;
+      case "upgradeFinance":database.upgradeFinance(a[0] as string,a[1] as DataClassification);break;
+      case "finance":result=database.finance(a[0] as FinanceOperation,a[1]);break;
       case "profileName":result=database.profileName();break;
       case "readTestRecord":result=database.readTestRecord(a[0] as string);break;
       case "writeTestRecord":database.writeTestRecord(a[0] as SecureTestRecord);break;
@@ -32,5 +36,5 @@ port.on("message",(message:{id:number;operation:string;args:unknown[]})=>{
       default:throw new Error("Unsupported storage operation");
     }
     port.postMessage({id:message.id,ok:true,result});
-  } catch {port.postMessage({id:message.id,ok:false});}
+  } catch(error) {port.postMessage({id:message.id,ok:false,...(error instanceof FinanceError?{financeCode:error.code}:{})});}
 });

@@ -11,6 +11,7 @@ import {
 } from "../shared/ipc-contracts";
 import {createVaultBridge,type Listen} from "./vault-bridge";
 import {diagnosticBridge} from "../shared/vault-diagnostics";
+import {createFinanceBridge} from "./finance-bridge";
 
 type Invoke = (channel: string, payload: unknown) => Promise<unknown>;
 
@@ -50,5 +51,5 @@ export function createBridge(invoke: Invoke,listen?:Listen,testHooks=false): Myr
             isNull,
           ),
   });
-  return Object.freeze({ app, links, ...createVaultBridge(invoke,listen),...(testHooks?{vaultDiagnostics:diagnosticBridge(invoke)}:{}) });
+  return Object.freeze({ app, links, ...createVaultBridge(invoke,listen),finance:createFinanceBridge(invoke),...(testHooks?{vaultDiagnostics:diagnosticBridge(invoke)}:{}) });
 }

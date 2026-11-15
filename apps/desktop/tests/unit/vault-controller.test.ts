@@ -8,20 +8,56 @@ import type {StorageFactory,VaultStorage} from "../../src/main/vault/storage";
 import {CredentialStore} from "../../src/main/vault/credentials";
 const roots:string[]=[];const controllers:VaultController[]=[];
 const password="synthetic-only vault passphrase 🔐";
-const factory:StorageFactory=async(path,key,create,name)=>{
-  const db=new VaultDatabase(path,key,create,name);const object:Record<string,unknown>={};
-  for(const method of ["profileName","readTestRecord","writeTestRecord","autoLockMinutes","setAutoLockMinutes","appendAudit","audit","snapshot","integrity","setCredential","getCredential","deleteCredential","clearCredentials","close"] as const){
+const factory:StorageFactory=async(path,key,create,name,profileId,classification)=>{
+  const db=new VaultDatabase(path,key,create,name,profileId,classification);const object:Record<string,unknown>={};
+  for(const method of ["schemaVersion","upgradeFinance","finance","profileName","readTestRecord","writeTestRecord","autoLockMinutes","setAutoLockMinutes","appendAudit","audit","snapshot","integrity","setCredential","getCredential","deleteCredential","clearCredentials","close"] as const){
     object[method]=async(...args:unknown[])=>Reflect.apply(db[method],db,args);
   }
   return object as unknown as VaultStorage;
 };
-async function fixture(root?:string,storage:StorageFactory=factory,now?:()=>number,failpoint?:(point:"manifest"|"header"|"backup")=>void){
+async function fixture(root?:string,storage:StorageFactory=factory,now?:()=>number,failpoint?:(point:"manifest"|"header"|"backup"|"upgrade")=>void){
   const directory=root??await mkdtemp(join(tmpdir(),"myrith-vault-proof-"));if(!root)roots.push(directory);
   const controller=new VaultController({root:directory,storage,...(now?{now}:{}),...(failpoint?{failpoint}:{}),harden:async path=>{await mkdir(path,{recursive:true});},credentials:new CredentialStore({available:async()=>false,encrypt:async()=>Buffer.alloc(0),decrypt:async()=>""})});
   controllers.push(controller);await controller.initialize();return controller;
 }
 afterEach(async()=>{for(const c of controllers.splice(0))await c.lock();for(const p of roots.splice(0))await rm(p,{recursive:true,force:true});});
 describe("trusted vault lifecycle",()=>{
+  it("revokes financial reads and writes for locked, wrong-profile, stale and in-flight sessions",async()=>{
+    let finish:()=>void=()=>{},began:()=>void=()=>{};const started=new Promise<void>(resolve=>{began=resolve;});let delay=false;
+    const storage:StorageFactory=async(...args)=>{const db=await factory(...args);return {...db,finance:async(op,input)=>{if(delay){began();await new Promise<void>(resolve=>{finish=resolve;});}return db.finance(op,input);}};};
+    const c=await fixture(undefined,storage);await c.create("Synthetic",password);const session=c.session();
+    await expect(c.finance({...session,profileId:'b0b34eb8-1d97-4b53-bfe4-57a39d13294e'},'getStatus',{})).rejects.toMatchObject({code:'OPERATION_NOT_AUTHORIZED'});
+    delay=true;const operation=expect(c.finance(session,'getStatus',{})).rejects.toMatchObject({code:'VAULT_LOCKED'});await started;const locking=c.lock();finish();await operation;await locking;
+    await expect(c.finance(session,'getStatus',{})).rejects.toMatchObject({code:'VAULT_LOCKED'});await expect(c.finance(session,'postEvent',{eventId:'any'})).rejects.toMatchObject({code:'VAULT_LOCKED'});
+    delay=false;await c.unlock(password);await expect(c.finance(session,'getStatus',{})).rejects.toMatchObject({code:'OPERATION_NOT_AUTHORIZED'});
+  });
+  it("upgrades an old encrypted generation through staging, preserving the original and old backups",async()=>{
+    const legacy:StorageFactory=(path,key,create,name)=>factory(path,key,create,name);
+    const old=await fixture(undefined,legacy);await old.create("Synthetic legacy",password);await old.writeSecureTestRecord(old.session(),{id:"old",description:"Legacy synthetic marker",value:"1"});
+    const before=JSON.parse(await readFile(join(old.root,"active.json"),"utf8")) as {slot:string};const dbPath=join(old.root,"slots",before.slot,"vault.sqlite");
+    const portable=join(old.root,"legacy.myrith-backup");await old.backupTo(old.session(),portable,password);await old.lock();const original=await readFile(dbPath);
+    const upgraded=await fixture(old.root);await upgraded.unlock(password);
+    expect(await upgraded.finance(upgraded.session(),"getStatus",{})).toMatchObject({schemaVersion:2});
+    const after=JSON.parse(await readFile(join(old.root,"active.json"),"utf8")) as {slot:string;previousSlot:string};expect(after.slot).not.toBe(before.slot);expect(after.previousSlot).toBe(before.slot);expect((await readFile(dbPath)).equals(original)).toBe(true);
+    const preserved=(await readdir(join(old.root,"slots",before.slot))).find(name=>name.startsWith("pre-upgrade-"));expect(preserved).toBeDefined();expect((await readFile(join(old.root,"slots",before.slot,preserved!))).includes(Buffer.from("Legacy synthetic marker"))).toBe(false);
+    await upgraded.lock();await upgraded.unlock(password);expect(JSON.parse(await readFile(join(old.root,"active.json"),"utf8"))).toEqual(after);
+    const restored=await fixture();await restored.restoreFrom(portable,password,password,false);await restored.unlock(password);expect(await restored.finance(restored.session(),"getStatus",{})).toMatchObject({schemaVersion:2});expect(await restored.readSecureTestRecord(restored.session(),"old")).toMatchObject({value:"1"});
+  });
+  it("leaves the original generation active when staged migration fails",async()=>{
+    const legacy:StorageFactory=(path,key,create,name)=>factory(path,key,create,name);const old=await fixture(undefined,legacy);await old.create("Legacy",password);await old.lock();const before=await readFile(join(old.root,"active.json"));
+    const upgraded=await fixture(old.root,factory,undefined,point=>{if(point==="upgrade")throw new Error("Injected migration failure");});await expect(upgraded.unlock(password)).rejects.toThrow();expect((await readFile(join(old.root,"active.json"))).equals(before)).toBe(true);
+    const retry=await fixture(old.root);await retry.unlock(password);expect(await retry.finance(retry.session(),"getStatus",{})).toMatchObject({schemaVersion:2});
+  });
+  it("refuses backup exports over reserved vault files without changing them",async()=>{
+    const c=await fixture();await c.create("Synthetic",password);
+    const manifest=JSON.parse(await readFile(join(c.root,"active.json"),"utf8")) as {slot:string};
+    for(const destination of [join(c.root,"active.json"),join(c.root,"ui-preferences.json"),join(c.root,"slots",manifest.slot,"key.json"),join(c.root,"slots",manifest.slot,"vault.sqlite")]){
+      const before=await readFile(destination).catch(()=>undefined);
+      await expect(c.backupTo(c.session(),destination,password)).rejects.toMatchObject({code:"BACKUP_FAILED"});
+      const after=await readFile(destination).catch(()=>undefined);expect(before?after?.equals(before):after===undefined).toBe(true);
+    }
+    await c.lock();await c.unlock(password);expect(c.status().state).toBe("UNLOCKED");
+  });
   it("creates, persists through restart, rejects wrong passwords and revokes personal access in Demo",async()=>{
     const c=await fixture();await c.create("Synthetic private profile",password);
     const session=c.session();await c.writeSecureTestRecord(session,{id:"proof",description:"PRIVATE_SYNTHETIC_RECORD_记录",value:"12345"});

@@ -32,6 +32,7 @@ export type Reply<T> =
       error: { code: ErrorCode; message: string; retryable: boolean };
     };
 export interface MyrithApi {
+  readonly finance?: import('./finance-api').FinanceApi;
   readonly vault?: import("./vault-api").VaultApi;
   readonly ui?: import("./vault-api").UiPreferencesApi;
   readonly vaultDiagnostics?: import("./vault-diagnostics").VaultDiagnostics;
