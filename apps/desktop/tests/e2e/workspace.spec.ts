@@ -216,17 +216,15 @@ test("compact window layouts, empty mode and overlays preserve keyboard access",
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page
-    .getByRole("combobox", { name: "Workspace content" })
-    .selectOption("empty");
-  await page.getByRole("link", { name: "Banking", exact: true }).click();
+  await page.getByRole("button", { name: "Enter Personal", exact:true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your workspace starts here" }),
+    page.getByRole("heading", { name: "A home for your financial life" }),
   ).toBeVisible();
   await expect(page.getByText("Everyday savings", { exact: true })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Explore demonstration" }).click();
+  await page.getByRole("button", { name: "Explore Demo Mode", exact:true }).click();
+  await page.getByRole("link", { name: "Banking", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Everyday savings", exact: true }),
   ).toBeVisible();

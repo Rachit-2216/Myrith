@@ -103,7 +103,7 @@ describe("sandbox preload bridge", () => {
       sent.push(args);
       return { ok: true, data: info };
     });
-    expect(Object.keys(api)).toEqual(["app", "links"]);
+    expect(Object.keys(api)).toEqual(["app", "links", "vault", "ui"]);
     expect(
       Object.isFrozen(api) &&
         Object.isFrozen(api.app) &&

@@ -1,4 +1,5 @@
 import { parseShortcutOverrides, type ShortcutOverrides } from "./shortcuts";
+import { persistUiPatch } from "../vault/ui-preferences";
 export type SettingsPreferences = {
   version: 1;
   language: "auto" | "en" | "hi";
@@ -34,6 +35,8 @@ export function readSettingsPreferences(): SettingsPreferences {
   }
 }
 export function writeSettingsPreferences(p: SettingsPreferences): boolean {
+  const safe = parseSettingsPreferences(p);
+  persistUiPatch({language:safe.language,shortcuts:safe.shortcuts});
   try {
     localStorage.setItem(settingsStorageKey, serializeSettingsPreferences(p));
     return true;

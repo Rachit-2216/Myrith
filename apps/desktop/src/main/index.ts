@@ -7,6 +7,8 @@ import {
   protocol,
   session,
   shell,
+  safeStorage,
+  powerMonitor,
   type Session,
   type WebContents,
 } from "electron";
@@ -29,6 +31,17 @@ import {
   secureWindowOptions,
 } from "./window-lifecycle";
 import type { RuntimePlatform } from "../shared/ipc-contracts";
+import {VaultController} from "./vault/controller";
+import {workerStorageFactory} from "./vault/worker-client";
+import {CredentialStore} from "./vault/credentials";
+import {UiPreferenceStore} from "./vault/preferences";
+import {createVaultHandlers} from "./vault/ipc";
+import {VAULT_CHANGED} from "../shared/vault-api";
+import {TEST_VAULT_CHANNELS,isTestRequest,type TestSecureRecord} from "../shared/vault-diagnostics";
+import {vaultFailure} from "../shared/vault-contracts";
+import {VaultError,type VaultSession} from "../shared/vault-types";
+import {isTrustedSender} from "./policy";
+import {randomBytes} from "node:crypto";
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
 declare const MAIN_WINDOW_VITE_NAME: string;
@@ -69,6 +82,8 @@ let devServerUrl = "";
 let failing = false;
 let quitting = false;
 let startup: Promise<void>;
+let vault:VaultController|undefined;
+let vaultQuitStarted=false;
 
 function fail(code: FatalRuntimeLogCode): void {
   if (failing || quitting) return;
@@ -175,11 +190,14 @@ async function createMainWindow(): Promise<void> {
     );
     const window = new BrowserWindow({
       ...options,
-      webPreferences: { ...options.webPreferences, session: runtimeSession },
+      webPreferences: { ...options.webPreferences, session: runtimeSession,
+        additionalArguments:!app.isPackaged && process.env.MYRITH_VAULT_TEST_MODE==="1"?["--myrith-vault-test-preload"]:[],
+      },
     });
     mainWindow = window;
     window.setMenuBarVisibility(false);
     window.on("closed", () => {
+      void vault?.lock();
       if (mainWindow === window) mainWindow = null;
     });
     window.webContents.on("preload-error", () => fail("PRELOAD_FAILED"));
@@ -218,6 +236,19 @@ async function start(): Promise<void> {
   devServerUrl = environment === "development" ? configuredDevUrl : "";
   logEvent = createRuntimeLogger(environment === "development");
   Menu.setApplicationMenu(null);
+  const testRoot=!app.isPackaged && process.env.MYRITH_DEV_USER_DATA?path.join(process.env.MYRITH_DEV_USER_DATA,"protected-data"):undefined;
+  const localData=process.platform==="win32"?process.env.LOCALAPPDATA:undefined;
+  const dataRoot=testRoot??(localData && path.isAbsolute(localData) && !localData.startsWith("\\\\")?path.join(localData,app.isPackaged?"MYRITH":"MYRITH-Development","protected-data"):path.join(app.getPath("userData"),"protected-data"));
+  const credentials=new CredentialStore({
+    available:async()=>process.platform==="win32" && await safeStorage.isAsyncEncryptionAvailable(),
+    encrypt:value=>safeStorage.encryptStringAsync(value),
+    decrypt:async value=>(await safeStorage.decryptStringAsync(value)).result,
+  });
+  vault=new VaultController({root:dataRoot,storage:workerStorageFactory(path.join(__dirname,"vault-worker.cjs")),credentials,
+    changed:status=>{if(mainWindow && !mainWindow.isDestroyed())mainWindow.webContents.send(VAULT_CHANGED,status);},
+  });
+  await vault.initialize();
+  const preferences=new UiPreferenceStore(dataRoot);await preferences.initialize();
   runtimeSession = session.fromPartition("myrith-runtime");
   secureSession(runtimeSession);
   if (!devServerUrl) {
@@ -248,6 +279,28 @@ async function start(): Promise<void> {
       logEvent,
     }),
   );
+  const handlers=createVaultHandlers({controller:vault,preferences,currentContents:()=>mainWindow && !mainWindow.isDestroyed()?mainWindow.webContents:null,devServerUrl,
+    chooseBackup:async()=>{const result=await dialog.showSaveDialog(mainWindow!,{title:"Create encrypted MYRITH backup",defaultPath:"MYRITH.myrith-backup",filters:[{name:"Encrypted MYRITH backup",extensions:["myrith-backup"]}],properties:["showOverwriteConfirmation"]});return result.canceled?undefined:result.filePath;},
+    chooseRestore:async()=>{const result=await dialog.showOpenDialog(mainWindow!,{title:"Restore encrypted MYRITH backup",filters:[{name:"Encrypted MYRITH backup",extensions:["myrith-backup"]}],properties:["openFile"]});return result.canceled?undefined:result.filePaths[0];},
+    confirmRestore:async()=>{const result=await dialog.showMessageBox(mainWindow!,{type:"warning",title:"Replace the active vault?",message:"Restore this backup as your active personal vault?",detail:"The current encrypted vault will be kept as one previous generation for recovery. Older internal rollback generations are removed. Exported backup files are not deleted.",buttons:["Cancel","Restore active vault"],defaultId:0,cancelId:0,noLink:true});return result.response===1;},
+  });
+  for(const [channel,handler] of Object.entries(handlers))ipcMain.handle(channel,handler);
+  if(!app.isPackaged && process.env.MYRITH_VAULT_TEST_MODE==="1"){
+    for(const channel of Object.values(TEST_VAULT_CHANNELS))ipcMain.handle(channel,async(event,...args:unknown[])=>{
+      if(!isTrustedSender(event,mainWindow?.webContents??null,devServerUrl))return vaultFailure("OPERATION_NOT_AUTHORIZED");
+      if(!isTestRequest(channel,args))return vaultFailure("INVALID_REQUEST");
+      const p=args[0] as {session:VaultSession;record?:TestSecureRecord;id?:string};
+      try{
+        if(channel===TEST_VAULT_CHANNELS.write){await vault!.writeSecureTestRecord(p.session,p.record!);return {ok:true,data:true};}
+        if(channel===TEST_VAULT_CHANNELS.read)return {ok:true,data:await vault!.readSecureTestRecord(p.session,p.id!)??null};
+        if(channel===TEST_VAULT_CHANNELS.credential)return {ok:true,data:await vault!.exerciseCredentialForTest(p.session,"synthetic-owned-token-"+randomBytes(16).toString("base64"))};
+        await vault!.exerciseDeniedEgressForTest(p.session);return {ok:true,data:true};
+      }catch(error){return vaultFailure(error instanceof VaultError?error.code:"STORAGE_UNAVAILABLE");}
+    });
+  }
+  const lockForSystemEvent=()=>{void vault?.lock();};
+  powerMonitor.on("suspend",lockForSystemEvent);powerMonitor.on("lock-screen",lockForSystemEvent);powerMonitor.on("resume",lockForSystemEvent);
+  const lockTimer=setInterval(()=>{void vault?.tick(powerMonitor.getSystemIdleTime()).catch(()=>undefined);},1000);lockTimer.unref();
   await createMainWindow();
   if (!failing && !quitting) logEvent("RUNTIME_READY");
 }
@@ -263,8 +316,9 @@ if (
 }
 
 if (!debugLaunchBlocked && claimSingleInstance(app)) {
-  app.on("before-quit", () => {
+  app.on("before-quit", (event) => {
     quitting = true;
+    if(vault && !vaultQuitStarted){event.preventDefault();vaultQuitStarted=true;void vault.lock().finally(()=>app.quit());}
   });
   app.on("web-contents-created", (_event, contents) =>
     secureContents(contents),

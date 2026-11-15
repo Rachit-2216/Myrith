@@ -19,6 +19,7 @@ import {
 } from "./common";
 import { providers } from "./providers";
 import { useSettings } from "./SettingsState";
+import { TrustedPrivacySummary } from "../vault/VaultSettings";
 export function RetrievalSettings() {
   const [tab, setTab] = useState("embeddings");
   const [processing, setProcessing] = useState("local");
@@ -203,6 +204,7 @@ export function PrivacySettings() {
   const current = providers.find((p) => p.id === provider)!;
   return (
     <div className="stack settings-body">
+      <TrustedPrivacySummary />
       <div className="settings-status-strip">
         <Badge tone="warning">Permission preview</Badge>
         <span>

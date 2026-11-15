@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useWorkspace } from "../state/Workspace";
 import { Badge, Button, EmptyState, PageHeader } from "./ui";
+import { useOptionalVault } from "../vault/Vault";
 export function PageShell({
   title,
   eyebrow,
@@ -17,6 +18,7 @@ export function PageShell({
   always?: boolean;
 }) {
   const { mode, setMode } = useWorkspace();
+  const personal = useOptionalVault()?.status?.workspace === "personal";
   return (
     <div className="page-shell">
       <PageHeader
@@ -27,13 +29,13 @@ export function PageShell({
       />
       {mode === "demo" || always ? (
         <>
-          <div className="data-disclosure sr-only">
+          {!personal && <div className="data-disclosure sr-only">
             <Badge tone="accent">Demo data</Badge>
             <span>
               Fictional workspace · snapshot 12 Nov 2026 · no providers
               connected
             </span>
-          </div>
+          </div>}
           {children}
         </>
       ) : (

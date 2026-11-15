@@ -5,6 +5,7 @@ import { resolve, relative, isAbsolute, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { listPackage, statFile, extractFile } from "@electron/asar";
 import { getCurrentFuseWire, FuseV1Options, FuseState } from "@electron/fuses";
+import {isNativeRuntimeFile} from "./native-dependencies.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const out = resolve(root, "out");
@@ -24,6 +25,12 @@ const files = listPackage(archive)
   .filter((file) => !("files" in statFile(archive, normalize(file))));
 assert(files.includes(".vite/build/main.cjs"));
 assert(files.includes(".vite/build/preload.cjs"));
+assert(files.includes(".vite/build/vault-worker.cjs"));
+for(const file of ["node_modules/better-sqlite3-multiple-ciphers/prebuilds/win32-x64.node","node_modules/@node-rs/argon2-win32-x64-msvc/argon2.win32-x64-msvc.node"]){
+  assert(files.includes(file),"Missing native security dependency");
+  assert(statFile(archive,normalize(file)).unpacked,"Native binding must be unpacked");
+  assert((await stat(resolve(directory,"resources/app.asar.unpacked",file))).isFile());
+}
 assert(files.includes(".vite/renderer/main_window/index.html"));
 assert(files.includes("assets/icons/myrith.ico"));
 assert(files.includes("assets/third-party-notices.txt"));
@@ -31,11 +38,11 @@ for (const file of files) {
   assert(
     file === "package.json" ||
       file.startsWith(".vite/") ||
-      file.startsWith("assets/"),
+      file.startsWith("assets/") || isNativeRuntimeFile(file),
     `Unexpected packaged file: ${file}`,
   );
   assert(
-    !/(^|\/)(node_modules|docs|tests|src|local-qa|\.git|\.env)(\/|$)/.test(
+    !/(^|\/)(docs|tests|src|local-qa|\.git|\.env)(\/|$)/.test(
       file,
     ),
     `Private/development path in package: ${file}`,

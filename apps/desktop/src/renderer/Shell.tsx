@@ -39,6 +39,8 @@ import {
   Tooltip,
 } from "./components/ui";
 import { useSettings } from "./settings/SettingsState";
+import { useOptionalVault } from "./vault/Vault";
+import { PersonalWorkspace } from "./vault/PersonalWorkspace";
 import {
   displayChord,
   matchShortcut,
@@ -110,6 +112,9 @@ export function Breadcrumbs({
   );
 }
 export function Shell() {
+  const vault = useOptionalVault();
+  const personal = vault?.status?.workspace === "personal";
+  const identity = personal ? vault?.status?.profile?.label ?? "Personal vault" : "Fictional Maya Rao";
   const {
     preferences,
     setPreference,
@@ -227,13 +232,13 @@ export function Shell() {
           </Link>
           <div className="sidebar-workspace">
             {preferences.collapsed ? (
-              <span className="workspace-avatar">M</span>
+              <span className="workspace-avatar">{personal ? identity.slice(0,1) : "M"}</span>
             ) : (
               <>
-                <span className="workspace-avatar">M</span>
+                <span className="workspace-avatar">{personal ? identity.slice(0,1) : "M"}</span>
                 <span>
-                  <strong>Personal workspace</strong>
-                  <small>Fictional Maya Rao</small>
+                  <strong>{personal ? "Personal workspace" : "Demo workspace"}</strong>
+                  <small>{identity}</small>
                 </span>
                 <span className="workspace-chevron">⌄</span>
               </>
@@ -350,15 +355,15 @@ export function Shell() {
               <div className="row">
                 <Monitor size={13} />
                 <Badge tone="accent">
-                  {mode === "demo" ? "Demo data" : "Interface preview"}
+                  {personal ? "Personal vault · unlocked" : mode === "demo" ? "Demo data" : "Demo preview"}
                 </Badge>
                 <span>
-                  {mode === "demo"
+                  {personal ? "Encrypted local vault · no financial records yet" : mode === "demo"
                     ? "Fictional workspace · 12 Nov 2026 · no providers connected"
                     : "Empty workspace · no financial records stored"}
                 </span>
               </div>
-              <Select
+              {vault ? <div className="row"><Button busy={vault.busy} onClick={() => void vault.run(api => personal ? api.selectWorkspace("demo") : api.selectWorkspace("personal"))}>{personal ? "Explore Demo" : "Enter Personal"}</Button>{personal && <Button busy={vault.busy} onClick={() => void vault.run(api => api.lock())}>Lock Now</Button>}</div> : <Select
                 label="Workspace content"
                 value={mode}
                 onChange={(v) => setMode(v === "empty" ? "empty" : "demo")}
@@ -366,8 +371,9 @@ export function Shell() {
                   { value: "demo", label: "Demonstration" },
                   { value: "empty", label: "Empty workspace" },
                 ]}
-              />
+              />}
             </div>
+            {vault?.error && <p role="alert" className="validation">{vault.error}</p>}
             <motion.div
               key={location.pathname}
               className="route-content"
@@ -381,11 +387,11 @@ export function Shell() {
                     <Route
                       key={r.id}
                       path={r.id === "settings" ? "/settings/*" : r.path}
-                      element={<r.component />}
+                      element={personal && r.id !== "settings" ? <PersonalWorkspace title={r.label} home={r.id === "home"} /> : <r.component />}
                     />
                   ))}
                   {Showcase && (
-                    <Route path="/__showcase" element={<Showcase />} />
+                    <Route path="/__showcase" element={personal ? <PersonalWorkspace title="Workspace" /> : <Showcase />} />
                   )}
                   <Route
                     path="*"
@@ -411,7 +417,7 @@ export function Shell() {
             </motion.div>
             <footer className="workspace-footer">
               <span>MYRITH · Wisdom in every number.</span>
-              <Badge>Interface preview</Badge>
+              <Badge>{personal ? "Protected local workspace" : "Demonstration"}</Badge>
             </footer>
           </main>
         </div>
@@ -457,7 +463,7 @@ export function Shell() {
           title="Tywin"
           description={`Context: ${route?.label || "Workspace"}`}
         >
-          <TywinConversation context={route?.label || "your workspace"} />
+          {personal ? <EmptyState title="No financial context yet" description="Tywin has no provider connection or permission to access your vault. Financial context stays local by default." /> : <TywinConversation context={route?.label || "your workspace"} />}
         </Drawer>
         {toast && <Toast message={toast} onClose={clearToast} />}
       </div>

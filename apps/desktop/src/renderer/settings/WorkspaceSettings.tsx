@@ -13,6 +13,8 @@ import { PreviewNote } from "../components/Page";
 import { CurrencyDisplay } from "../components/financial";
 import { RuntimePanel } from "../Runtime";
 import { useWorkspace } from "../state/Workspace";
+import { useOptionalVault } from "../vault/Vault";
+import { VaultSettings, VaultProfiles } from "../vault/VaultSettings";
 import {
   Fact,
   PendingActions,
@@ -21,6 +23,7 @@ import {
   SettingsCard,
 } from "./common";
 export function GeneralSettings() {
+  const vault = useOptionalVault();
   const { preferences, setPreference } = useWorkspace();
   return (
     <div className="stack settings-body">
@@ -73,7 +76,7 @@ export function GeneralSettings() {
         title="Local-first by design"
         description="UI preferences and financial records have different storage boundaries."
       >
-        <Fact label="Financial storage" value="Not initialized" />
+        <Fact label="Financial storage" value={vault ? vault.status?.hasVault ? vault.status.workspace === "personal" ? "Personal vault · encrypted" : "Personal vault locked · Demo selected" : "Not initialized" : "Not initialized"} />
         <Fact
           label="Interface preferences"
           value="Non-sensitive, allowlisted values only"
@@ -81,9 +84,7 @@ export function GeneralSettings() {
         <Fact label="Telemetry integration" value="None" />
       </SettingsCard>
       <PreviewNote>
-        UI preferences survive reloads in this runtime session. Durable storage
-        across application restarts will be established with the protected local
-        storage layer.
+        {vault ? "Only allowlisted appearance, locale, language and shortcut preferences are saved outside the vault. Financial records and credentials never enter these preferences." : "UI preferences survive reloads in this runtime session. Durable storage across application restarts will be established with the protected local storage layer."}
       </PreviewNote>
     </div>
   );
@@ -184,6 +185,10 @@ export function FinancialConnectionSettings() {
   );
 }
 export function DataSettings() {
+  const vault = useOptionalVault();
+  return vault ? <VaultSettings /> : <PreviewDataSettings />;
+}
+function PreviewDataSettings() {
   const [reset, setReset] = useState(false);
   const { setMode, notify } = useWorkspace();
   return (
@@ -245,6 +250,10 @@ export function DataSettings() {
   );
 }
 export function ProfileSettings() {
+  const vault = useOptionalVault();
+  return vault ? <VaultProfiles /> : <PreviewProfileSettings />;
+}
+function PreviewProfileSettings() {
   return (
     <div className="stack settings-body">
       <SettingsCard

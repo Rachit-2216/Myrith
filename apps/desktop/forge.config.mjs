@@ -4,6 +4,7 @@ import { AutoUnpackNativesPlugin } from "@electron-forge/plugin-auto-unpack-nati
 import { MakerZIP } from "@electron-forge/maker-zip";
 import { FuseVersion, FuseV1Options } from "@electron/fuses";
 import { resolve } from "node:path";
+import {copyNativeRuntime} from "./tools/native-dependencies.mjs";
 export default {
   packagerConfig: {
     name: "MYRITH",
@@ -11,7 +12,8 @@ export default {
     appBundleId: "io.github.rachit2216.myrith",
     appCopyright: "Copyright 2026 Rachit Shrivastava",
     icon: resolve("assets/icons/myrith.ico"),
-    asar: true,
+    asar: {unpack:"**/*.node"},
+    afterCopy:[({buildPath,platform,arch})=>copyNativeRuntime(buildPath,platform,arch)],
     prune: false,
     ignore: (file) => {
       if (!file) return false;

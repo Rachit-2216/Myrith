@@ -27,7 +27,7 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
       frozen:
         Object.isFrozen(api) &&
         Object.isFrozen(api.app) &&
-        Object.isFrozen(api.links),
+        Object.isFrozen(api.links) && Object.isFrozen(api.vault) && Object.isFrozen(api.ui),
       node: typeof Reflect.get(window, "process"),
       require: typeof Reflect.get(window, "require"),
       ipc: typeof Reflect.get(window, "ipcRenderer"),
@@ -35,7 +35,7 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
       health: await api.app.getHealth(),
     };
   });
-  expect(runtime.keys.sort()).toEqual(["app", "links"]);
+  expect(runtime.keys.sort()).toEqual(["app", "links", "ui", "vault"]);
   expect(runtime.appKeys.sort()).toEqual(["getHealth", "getInfo"]);
   expect(runtime.linkKeys).toEqual(["open"]);
   expect(runtime.frozen).toBe(true);
@@ -334,7 +334,7 @@ test("fits native window sizes with working keyboard focus and no clipped page",
   await expect(page.getByRole("main")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("combobox", { name: "Workspace content" }),
+    page.getByRole("button", { name: "Enter Personal", exact:true }),
   ).toBeFocused();
 });
 

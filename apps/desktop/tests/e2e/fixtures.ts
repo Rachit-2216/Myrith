@@ -14,6 +14,8 @@ const require = createRequire(import.meta.url);
 export const electronPath: string = require("electron");
 export const appRoot = resolve(import.meta.dirname, "../..");
 type Fixtures = {
+  startInDemo:boolean;
+  vaultDiagnostics:boolean;
   desktop: {
     app: ElectronApplication;
     page: Page;
@@ -21,9 +23,10 @@ type Fixtures = {
   };
 };
 export const test = base.extend<Fixtures>({
+  startInDemo:[true,{option:true}],
+  vaultDiagnostics:[false,{option:true}],
   // Playwright parses this destructured parameter to discover fixture dependencies.
-  // eslint-disable-next-line no-empty-pattern
-  desktop: async ({}, use) => {
+  desktop: async ({startInDemo,vaultDiagnostics}, use) => {
     const cacheRoot = resolve(appRoot, ".cache");
     const { mkdir } = await import("node:fs/promises");
     await mkdir(cacheRoot, { recursive: true });
@@ -35,6 +38,7 @@ export const test = base.extend<Fixtures>({
       ),
     );
     environment.MYRITH_DEV_USER_DATA = userData;
+    if(vaultDiagnostics)environment.MYRITH_VAULT_TEST_MODE="1";
     // The default executable resolver also installs Playwright's readiness
     // loader. An explicit path skips it and races app startup against CDP.
     const app = await _electron.launch({
@@ -45,7 +49,7 @@ export const test = base.extend<Fixtures>({
     try {
       const page = await app.firstWindow();
       await page.waitForFunction(() => document.readyState === "complete");
-      await expect(page.locator(".sidebar")).toBeVisible();
+      if(startInDemo){await page.getByRole("button",{name:"Explore Demo Mode",exact:true}).click();await expect(page.locator(".sidebar")).toBeVisible();}
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await use({ app, page, environment });
     } finally {

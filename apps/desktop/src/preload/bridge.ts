@@ -9,11 +9,13 @@ import {
   type MyrithApi,
   type Reply,
 } from "../shared/ipc-contracts";
+import {createVaultBridge,type Listen} from "./vault-bridge";
+import {diagnosticBridge} from "../shared/vault-diagnostics";
 
 type Invoke = (channel: string, payload: unknown) => Promise<unknown>;
 
 /** ipcRenderer never crosses contextBridge; only these three capabilities do. */
-export function createBridge(invoke: Invoke): MyrithApi {
+export function createBridge(invoke: Invoke,listen?:Listen,testHooks=false): MyrithApi {
   async function request<T>(
     channel: string,
     payload: unknown,
@@ -48,5 +50,5 @@ export function createBridge(invoke: Invoke): MyrithApi {
             isNull,
           ),
   });
-  return Object.freeze({ app, links });
+  return Object.freeze({ app, links, ...createVaultBridge(invoke,listen),...(testHooks?{vaultDiagnostics:diagnosticBridge(invoke)}:{}) });
 }

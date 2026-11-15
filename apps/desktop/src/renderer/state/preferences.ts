@@ -1,3 +1,4 @@
+import { persistUiPatch } from "../vault/ui-preferences";
 export type Preferences = {
   version: 1;
   theme: "dark" | "light";
@@ -32,6 +33,7 @@ export function readPreferences(): Preferences {
 }
 /** Only this allowlisted presentation record may enter renderer storage. */
 export function writePreferences(p: Preferences) {
+  persistUiPatch({theme:p.theme,collapsed:p.collapsed,density:p.density,locale:p.locale});
   try {
     localStorage.setItem(
       key,

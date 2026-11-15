@@ -14,6 +14,7 @@ import {
   type Preferences,
 } from "./preferences";
 import { demoWorkspace } from "../data/demo";
+import { useOptionalVault } from "../vault/Vault";
 export type Overlay = "command" | "tywin" | "context" | null;
 type WorkspaceState = {
   preferences: Preferences;
@@ -42,6 +43,7 @@ type WorkspaceState = {
 };
 const Context = createContext<WorkspaceState | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const vault = useOptionalVault();
   const [preferences, setPreferences] = useState(readPreferences);
   const [mode, setMode] = useState<"demo" | "empty">("demo");
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -63,8 +65,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         preferences,
         setPreference: (key, value) =>
           setPreferences((p) => ({ ...p, [key]: value })),
-        mode,
-        setMode,
+        mode: vault ? vault.status?.workspace === "demo" ? mode : "empty" : mode,
+        setMode: (value) => {
+          if (vault && value === "demo" && vault.status?.workspace !== "demo") {
+            void vault.run(api => api.selectWorkspace("demo"));
+          } else setMode(value);
+        },
         overlay,
         setOverlay,
         toast,
