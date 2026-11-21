@@ -36,20 +36,12 @@ describe("core financial workbenches", () => {
       screen.getByRole("heading", { name: "Net worth, over time" }),
     ).toBeTruthy();
   });
-  it("filters deposits and opens their source details", () => {
+  it("shows an explicit runtime error instead of fabricated Banking records when the local capability is missing", async () => {
     mount(<Banking />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Account type" }), {
-      target: { value: "deposit" },
-    });
-    expect(
-      screen.queryByRole("button", { name: "View Everyday savings" }),
-    ).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Deposit details" }));
-    expect(
-      within(screen.getByRole("dialog")).getByText(
-        "Demo Meridian Bank · fictional",
-      ),
-    ).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "local Banking runtime is unavailable",
+    );
+    expect(screen.queryByText("₹8,40,000")).toBeNull();
   });
   it("shows exact historical gain context and filters investments", () => {
     mount(<Investments />);

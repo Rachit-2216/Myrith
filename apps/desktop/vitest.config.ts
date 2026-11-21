@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
+    // Keep native crypto/SQLite fixtures within the machine's memory budget.
+    maxWorkers: 4,
     include: [
       "tests/unit/**/*.test.ts",
       "tests/unit/**/*.test.tsx",

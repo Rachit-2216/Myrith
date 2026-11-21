@@ -5,7 +5,8 @@
   "workspaces": [
     "apps/website",
     "apps/desktop",
-    "packages/finance-core"
+    "packages/finance-core",
+    "packages/banking"
   ],
   "scripts": {
     "dev": "npm run dev --workspace @myrith/website",
@@ -27,7 +28,10 @@
     "inspect:desktop": "npm run inspect:package --workspace @myrith/desktop",
     "typecheck:finance": "npm run typecheck --workspace @myrith/finance-core",
     "lint:finance": "npm run lint --workspace @myrith/finance-core",
-    "test:finance": "npm run test --workspace @myrith/finance-core"
+    "test:finance": "npm run test --workspace @myrith/finance-core",
+    "typecheck:banking": "npm run typecheck --workspace @myrith/banking",
+    "lint:banking": "npm run lint --workspace @myrith/banking",
+    "test:banking": "npm run test --workspace @myrith/banking"
   },
   "engines": {
     "node": ">=22.19.0 <25"

@@ -35,7 +35,7 @@ test("boots bundled production assets offline and keeps privileged APIs isolated
       health: await api.app.getHealth(),
     };
   });
-  expect(runtime.keys.sort()).toEqual(["app", "finance", "links", "ui", "vault"]);
+  expect(runtime.keys.sort()).toEqual(["app", "banking", "finance", "links", "ui", "vault"]);
   expect(runtime.appKeys.sort()).toEqual(["getHealth", "getInfo"]);
   expect(runtime.linkKeys).toEqual(["open"]);
   expect(runtime.frozen).toBe(true);

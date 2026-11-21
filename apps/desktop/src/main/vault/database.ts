@@ -3,6 +3,9 @@ import { createHash } from "node:crypto";
 import {financeCurrencies,financeMigration,financeObjects} from "../finance/schema";
 import {FinanceService} from "../finance/services";
 import {validateFinancialState} from "../finance/validate";
+import {BankingService} from "../banking/service";
+import {validateBankingState} from "../banking/validate";
+import {bankingMigration,bankingObjects} from "../banking/schema";
 import type {FinanceOperation} from "@myrith/finance-core";
 
 export type SecureTestRecord = { id: string; description: string; value: string; createdAt?: string };
@@ -35,7 +38,10 @@ export class VaultDatabase {
     const raw=Buffer.concat([Buffer.from("raw:bin:"),key]);
     try {
       db.pragma("cipher='chacha20'");
-      if (db.key(raw)!==0) throw new Error("Storage initialization failed");
+      // SQLite3MC cannot key an in-memory database. This exception is confined
+      // to explicitly synthetic Demo storage: no file or Personal data exists.
+      if(path===":memory:"){if(!create||classification!=="SYNTHETIC")throw new Error("Memory storage is synthetic only");}
+      else if (db.key(raw)!==0) throw new Error("Storage initialization failed");
       db.pragma("temp_store=MEMORY");
       db.pragma("foreign_keys=ON");
       db.pragma("trusted_schema=OFF");
@@ -51,10 +57,10 @@ export class VaultDatabase {
         this.migrate([foundation]);
         db.prepare("INSERT INTO profile(id,display_name) VALUES(1,?)").run(profileName);
         db.prepare("INSERT INTO ui_settings(name,value) VALUES('autoLockMinutes','5')").run();
-        if(expectedProfileId)this.upgradeFinance(expectedProfileId,classification);
+        if(expectedProfileId)this.upgradeBanking(expectedProfileId,classification);
       }
       this.validateSchema(expectedProfileId);
-      if(expectedProfileId && this.schemaVersion()===2 && this.financeClassification()!==classification)throw new Error("Invalid financial classification");
+      if(expectedProfileId && this.schemaVersion()>=2 && this.financeClassification()!==classification)throw new Error("Invalid financial classification");
       if(!this.integrity()) throw new Error("Storage integrity failed");
     } catch { db.close(); throw new Error("Protected storage could not open"); }
     finally { raw.fill(0); }
@@ -74,18 +80,19 @@ export class VaultDatabase {
   }
   private validateSchema(expectedProfileId?:string) {
     const version=this.schemaVersion();
-    if(version!==1 && version!==2) throw new Error("Unsupported schema");
+    if(![1,2,3].includes(version)) throw new Error("Unsupported schema");
     // A correctly authenticated portable file can still contain an unsupported
     // SQLite schema. Inspect metadata before issuing any application query;
     // views, triggers and virtual tables are never part of this foundation.
     const objects=this.db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master").all() as {type:string;name:string;tbl_name:string;sql:string|null}[];
     const expected=new Map([...expectedTables.entries()].map(([name,sql])=>[name,{type:"table",sql}]));
-    if(version===2)for(const object of financeObjects)expected.set(object.name,{type:object.type,sql:canonicalSql(object.sql)});
+    if(version>=2)for(const object of financeObjects)expected.set(object.name,{type:object.type,sql:canonicalSql(object.sql)});
+    if(version>=3)for(const object of bankingObjects)expected.set(object.name,{type:object.type,sql:canonicalSql(object.sql)});
     const named=objects.filter(row=>row.sql!==null);
     if(named.length!==expected.size || named.some(row=>{const wanted=expected.get(row.name);return !wanted || wanted.type!==row.type || typeof row.sql!=="string" || wanted.sql!==canonicalSql(row.sql);}))throw new Error("Unsupported storage schema");
     if(objects.some(row=>row.sql===null && !(row.type==="index" && /^sqlite_autoindex_[a-z0-9_]+_[1-9][0-9]*$/.test(row.name) && expected.get(row.tbl_name)?.type==="table")))throw new Error("Unsupported storage object");
     const history=this.db.prepare("SELECT version,identifier,checksum FROM schema_migrations ORDER BY version").all() as {version:number;identifier:string;checksum:string}[];
-    const migrations=version===1?[foundation]:[foundation,financeMigration];
+    const migrations=version===1?[foundation]:version===2?[foundation,financeMigration]:[foundation,financeMigration,bankingMigration];
     if(history.length!==migrations.length || history.some((entry,index)=>{const migration=migrations[index]!;return entry.version!==migration.version || entry.identifier!==migration.id || entry.checksum!==checksum(migration);})) throw new Error("Migration metadata invalid");
     const profiles=this.db.prepare("SELECT id,display_name FROM profile LIMIT 2").all() as {id:number;display_name:unknown}[];
     const name=profiles[0]?.display_name;
@@ -98,7 +105,8 @@ export class VaultDatabase {
     if(audit.length>200 || audit.some(row=>!securityEvents.has(row.event) || typeof row.at!=="string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(row.at) || !Number.isFinite(Date.parse(row.at))))throw new Error("Invalid audit history");
     if(this.db.prepare("SELECT 1 FROM secure_test_records WHERE typeof(id)!='text' OR length(id) NOT BETWEEN 1 AND 64 OR id GLOB '*[^a-zA-Z0-9_-]*' OR typeof(description)!='text' OR length(description)>1024 OR typeof(value)!='text' OR length(value)>128 OR typeof(created_at)!='text' OR length(created_at)>32 LIMIT 1").get())throw new Error("Invalid diagnostic record");
     if(this.db.prepare("SELECT 1 FROM credentials WHERE typeof(purpose)!='text' OR length(purpose)>256 OR typeof(protected_value)!='blob' OR length(protected_value)>32768 LIMIT 1").get())throw new Error("Invalid credential record");
-    if(version===2)this.validateFinanceFoundation(expectedProfileId);
+    if(version>=2)this.validateFinanceFoundation(expectedProfileId);
+    if(version>=3)validateBankingState(this.db,this.financeProfileId()!,this.financeClassification()!);
   }
   private validateFinanceFoundation(expectedProfileId?:string){
     const scopes=this.db.prepare("SELECT profile_id,data_class FROM finance_scope").all() as {profile_id:string;data_class:string}[];
@@ -113,8 +121,8 @@ export class VaultDatabase {
    * mutates them. Main must first preserve a verified encrypted generation. */
   upgradeFinance(profileId:string,classification:"PRIVATE_FINANCIAL"|"SYNTHETIC"="PRIVATE_FINANCIAL"){
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(profileId) || !["PRIVATE_FINANCIAL","SYNTHETIC"].includes(classification))throw new Error("Invalid financial scope");
-    this.validateSchema(this.schemaVersion()===2?profileId:undefined);
-    if(this.schemaVersion()===2){if(this.financeClassification()!==classification)throw new Error("Invalid financial scope");return;}
+    this.validateSchema(this.schemaVersion()>=2?profileId:undefined);
+    if(this.schemaVersion()>=2){if(this.financeClassification()!==classification)throw new Error("Invalid financial scope");return;}
     this.db.transaction(()=>{
       this.migrate([financeMigration]);
       this.db.prepare("INSERT INTO finance_scope VALUES(1,?,?)").run(profileId,classification);
@@ -123,9 +131,15 @@ export class VaultDatabase {
       this.validateSchema(profileId);if(!this.integrity())throw new Error("Financial migration integrity failed");
     })();
   }
-  financeProfileId(){return this.schemaVersion()===2?(this.db.prepare("SELECT profile_id FROM finance_scope WHERE singleton=1").get() as {profile_id:string}).profile_id:undefined;}
-  financeClassification(){return this.schemaVersion()===2?(this.db.prepare("SELECT data_class FROM finance_scope WHERE singleton=1").get() as {data_class:"PRIVATE_FINANCIAL"|"SYNTHETIC"}).data_class:undefined;}
-  finance(operation:FinanceOperation,input:unknown){const profileId=this.financeProfileId(),classification=this.financeClassification();if(!profileId||!classification)throw new Error("Financial storage requires an explicit upgrade");return new FinanceService(this.db,profileId,classification).execute(operation,input);}
+  upgradeBanking(profileId:string,classification:"PRIVATE_FINANCIAL"|"SYNTHETIC"="PRIVATE_FINANCIAL"){
+    this.upgradeFinance(profileId,classification);
+    if(this.schemaVersion()===3)return;
+    this.db.transaction(()=>{this.migrate([bankingMigration]);this.validateSchema(profileId);if(!this.integrity())throw new Error("Banking migration integrity failed");})();
+  }
+  financeProfileId(){return this.schemaVersion()>=2?(this.db.prepare("SELECT profile_id FROM finance_scope WHERE singleton=1").get() as {profile_id:string}).profile_id:undefined;}
+  financeClassification(){return this.schemaVersion()>=2?(this.db.prepare("SELECT data_class FROM finance_scope WHERE singleton=1").get() as {data_class:"PRIVATE_FINANCIAL"|"SYNTHETIC"}).data_class:undefined;}
+  finance(operation:FinanceOperation,input:unknown){const profileId=this.financeProfileId(),classification=this.financeClassification();if(!profileId||!classification)throw new Error("Financial storage requires an explicit upgrade");const result=new FinanceService(this.db,profileId,classification).execute(operation,input);return operation==="getStatus"?{...result as object,schemaVersion:this.schemaVersion()}:result;}
+  banking(kind:"command"|"query",input:unknown){const profileId=this.financeProfileId(),classification=this.financeClassification();if(this.schemaVersion()!==3||!profileId||!classification)throw new Error("Banking storage requires upgrade");return new BankingService(this.db,profileId,classification).execute(kind,input);}
   schemaVersion() { return this.db.pragma("user_version",{simple:true}) as number; }
   integrity() { return this.db.pragma("integrity_check",{simple:true})==="ok" && (this.db.pragma("foreign_key_check") as unknown[]).length===0; }
   profileName() { return (this.db.prepare("SELECT display_name FROM profile WHERE id=1").get() as {display_name:string}).display_name; }

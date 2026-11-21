@@ -31,7 +31,7 @@ export function workerStorageFactory(workerPath:string):StorageFactory {
       pending.set(0,{resolve:()=>resolve(),reject:()=>reject(new Error("Protected storage could not open")),timer});
     }).catch(async error=>{await worker.terminate();throw error;});
     const storage:VaultStorage={
-      schemaVersion:()=>request("schemaVersion"),upgradeFinance:(profileId,classification)=>request("upgradeFinance",[profileId,classification]),finance:(operation,input)=>request("finance",[operation,input]),
+      schemaVersion:()=>request("schemaVersion"),upgradeBanking:(profileId,classification)=>request("upgradeBanking",[profileId,classification]),upgradeFinance:(profileId,classification)=>request("upgradeFinance",[profileId,classification]),finance:(operation,input)=>request("finance",[operation,input]),banking:(kind,input)=>request("banking",[kind,input]),
       profileName:()=>request("profileName"),readTestRecord:id=>request("readTestRecord",[id]),writeTestRecord:record=>request("writeTestRecord",[record]),
       autoLockMinutes:()=>request("autoLockMinutes"),setAutoLockMinutes:value=>request("setAutoLockMinutes",[value]),
       appendAudit:event=>request("appendAudit",[event]),audit:()=>request("audit"),snapshot:destination=>request("snapshot",[destination]),integrity:()=>request("integrity"),

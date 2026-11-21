@@ -39,7 +39,8 @@
     "react": "19.3.1",
     "react-aria-components": "1.22.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "7.18.5"
+    "react-router-dom": "7.18.5",
+    "@myrith/banking": "0.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

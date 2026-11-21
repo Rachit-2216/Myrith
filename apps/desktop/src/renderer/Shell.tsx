@@ -212,7 +212,7 @@ export function Shell() {
         className={`app-shell ${preferences.collapsed ? "sidebar-collapsed" : ""}`}
       >
         <a
-          href={`#${location.pathname}`}
+          href="#workspace"
           className="skip-link"
           onClick={(e) => {
             e.preventDefault();
@@ -314,7 +314,7 @@ export function Shell() {
             <div className="topbar-tools">
               <button
                 className="command-trigger"
-                aria-label="Find anything"
+                aria-label={`Find anything${displayChord(shortcuts.command, platform)}`}
                 onClick={() => setOverlay("command")}
               >
                 <Search size={15} />
@@ -358,7 +358,7 @@ export function Shell() {
                   {personal ? "Personal vault · unlocked" : mode === "demo" ? "Demo data" : "Demo preview"}
                 </Badge>
                 <span>
-                  {personal ? "Encrypted local vault · no financial records yet" : mode === "demo"
+                  {personal ? "Encrypted local vault · private by default" : mode === "demo"
                     ? "Fictional workspace · 12 Nov 2026 · no providers connected"
                     : "Empty workspace · no financial records stored"}
                 </span>
@@ -387,7 +387,7 @@ export function Shell() {
                     <Route
                       key={r.id}
                       path={r.id === "settings" ? "/settings/*" : r.path}
-                      element={personal && r.id !== "settings" ? <PersonalWorkspace title={r.label} home={r.id === "home"} /> : <r.component />}
+                      element={personal && r.id !== "settings" && r.id !== "banking" ? <PersonalWorkspace title={r.label} home={r.id === "home"} /> : <r.component />}
                     />
                   ))}
                   {Showcase && (

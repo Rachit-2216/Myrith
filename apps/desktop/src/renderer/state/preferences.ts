@@ -33,7 +33,12 @@ export function readPreferences(): Preferences {
 }
 /** Only this allowlisted presentation record may enter renderer storage. */
 export function writePreferences(p: Preferences) {
-  persistUiPatch({theme:p.theme,collapsed:p.collapsed,density:p.density,locale:p.locale});
+  persistUiPatch({
+    theme: p.theme,
+    collapsed: p.collapsed,
+    density: p.density,
+    locale: p.locale,
+  });
   try {
     localStorage.setItem(
       key,
@@ -50,6 +55,7 @@ export function writePreferences(p: Preferences) {
   }
 }
 export function applyPreferences(p: Preferences) {
+  document.documentElement.lang = p.locale;
   document.documentElement.dataset.theme = p.theme;
   document.documentElement.dataset.density = p.density;
 }

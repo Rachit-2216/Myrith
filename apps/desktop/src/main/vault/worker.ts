@@ -17,7 +17,9 @@ port.on("message",(message:{id:number;operation:string;args:unknown[]})=>{
     const a=message.args;
     switch(message.operation) {
       case "schemaVersion":result=database.schemaVersion();break;
+      case "upgradeBanking":database.upgradeBanking(a[0] as string,a[1] as DataClassification);break;
       case "upgradeFinance":database.upgradeFinance(a[0] as string,a[1] as DataClassification);break;
+      case "banking":result=database.banking(a[0] as "command"|"query",a[1]);break;
       case "finance":result=database.finance(a[0] as FinanceOperation,a[1]);break;
       case "profileName":result=database.profileName();break;
       case "readTestRecord":result=database.readTestRecord(a[0] as string);break;

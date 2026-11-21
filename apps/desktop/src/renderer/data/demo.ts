@@ -68,8 +68,22 @@ export const demoWorkspace: WorkspaceViewModel = {
       id: "account-deposit",
       name: "Fixed deposit",
       kind: "deposit",
-      balance: inr(600000),
+      balance: inr(525000),
       description: "Fictional deposit · no real interest rate",
+    },
+    {
+      id: "account-rd",
+      name: "Recurring deposit",
+      kind: "deposit",
+      balance: inr(15000),
+      description: "Fictional observed principal · six confirmed contributions",
+    },
+    {
+      id: "account-joint",
+      name: "Joint savings",
+      kind: "savings",
+      balance: inr(60000),
+      description: "Fictional joint account · ownership recorded separately",
     },
   ],
   holdings: [

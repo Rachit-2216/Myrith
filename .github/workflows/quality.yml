@@ -55,6 +55,9 @@ jobs:
       - run: npm run typecheck:finance
       - run: npm run lint:finance
       - run: npm run test:finance
+      - run: npm run typecheck:banking
+      - run: npm run lint:banking
+      - run: npm run test:banking
       - run: npm run typecheck:desktop
       - run: npm run lint:desktop
       - run: npm run test:desktop

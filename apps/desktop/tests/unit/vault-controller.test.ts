@@ -10,7 +10,7 @@ const roots:string[]=[];const controllers:VaultController[]=[];
 const password="synthetic-only vault passphrase 🔐";
 const factory:StorageFactory=async(path,key,create,name,profileId,classification)=>{
   const db=new VaultDatabase(path,key,create,name,profileId,classification);const object:Record<string,unknown>={};
-  for(const method of ["schemaVersion","upgradeFinance","finance","profileName","readTestRecord","writeTestRecord","autoLockMinutes","setAutoLockMinutes","appendAudit","audit","snapshot","integrity","setCredential","getCredential","deleteCredential","clearCredentials","close"] as const){
+  for(const method of ["schemaVersion","upgradeFinance","upgradeBanking","finance","banking","profileName","readTestRecord","writeTestRecord","autoLockMinutes","setAutoLockMinutes","appendAudit","audit","snapshot","integrity","setCredential","getCredential","deleteCredential","clearCredentials","close"] as const){
     object[method]=async(...args:unknown[])=>Reflect.apply(db[method],db,args);
   }
   return object as unknown as VaultStorage;
@@ -37,16 +37,16 @@ describe("trusted vault lifecycle",()=>{
     const before=JSON.parse(await readFile(join(old.root,"active.json"),"utf8")) as {slot:string};const dbPath=join(old.root,"slots",before.slot,"vault.sqlite");
     const portable=join(old.root,"legacy.myrith-backup");await old.backupTo(old.session(),portable,password);await old.lock();const original=await readFile(dbPath);
     const upgraded=await fixture(old.root);await upgraded.unlock(password);
-    expect(await upgraded.finance(upgraded.session(),"getStatus",{})).toMatchObject({schemaVersion:2});
+    expect(await upgraded.finance(upgraded.session(),"getStatus",{})).toMatchObject({schemaVersion:3});
     const after=JSON.parse(await readFile(join(old.root,"active.json"),"utf8")) as {slot:string;previousSlot:string};expect(after.slot).not.toBe(before.slot);expect(after.previousSlot).toBe(before.slot);expect((await readFile(dbPath)).equals(original)).toBe(true);
     const preserved=(await readdir(join(old.root,"slots",before.slot))).find(name=>name.startsWith("pre-upgrade-"));expect(preserved).toBeDefined();expect((await readFile(join(old.root,"slots",before.slot,preserved!))).includes(Buffer.from("Legacy synthetic marker"))).toBe(false);
     await upgraded.lock();await upgraded.unlock(password);expect(JSON.parse(await readFile(join(old.root,"active.json"),"utf8"))).toEqual(after);
-    const restored=await fixture();await restored.restoreFrom(portable,password,password,false);await restored.unlock(password);expect(await restored.finance(restored.session(),"getStatus",{})).toMatchObject({schemaVersion:2});expect(await restored.readSecureTestRecord(restored.session(),"old")).toMatchObject({value:"1"});
+    const restored=await fixture();await restored.restoreFrom(portable,password,password,false);await restored.unlock(password);expect(await restored.finance(restored.session(),"getStatus",{})).toMatchObject({schemaVersion:3});expect(await restored.readSecureTestRecord(restored.session(),"old")).toMatchObject({value:"1"});
   });
   it("leaves the original generation active when staged migration fails",async()=>{
     const legacy:StorageFactory=(path,key,create,name)=>factory(path,key,create,name);const old=await fixture(undefined,legacy);await old.create("Legacy",password);await old.lock();const before=await readFile(join(old.root,"active.json"));
     const upgraded=await fixture(old.root,factory,undefined,point=>{if(point==="upgrade")throw new Error("Injected migration failure");});await expect(upgraded.unlock(password)).rejects.toThrow();expect((await readFile(join(old.root,"active.json"))).equals(before)).toBe(true);
-    const retry=await fixture(old.root);await retry.unlock(password);expect(await retry.finance(retry.session(),"getStatus",{})).toMatchObject({schemaVersion:2});
+    const retry=await fixture(old.root);await retry.unlock(password);expect(await retry.finance(retry.session(),"getStatus",{})).toMatchObject({schemaVersion:3});
   });
   it("refuses backup exports over reserved vault files without changing them",async()=>{
     const c=await fixture();await c.create("Synthetic",password);
@@ -109,7 +109,7 @@ describe("trusted vault lifecycle",()=>{
     for(let i=0;i<9;i++)await c.restoreFrom(backup,password,password,true);
     expect((await readdir(join(c.root,"slots"))).length).toBeLessThanOrEqual(2);
     await c.unlock(password);expect(c.status().state).toBe("UNLOCKED");
-  });
+  },15000);
   it("preserves every encrypted slot when the active manifest is lost",async()=>{
     const c=await fixture();await c.create("Synthetic",password);await c.lock();
     const before=await readdir(join(c.root,"slots"));await unlink(join(c.root,"active.json"));

@@ -82,7 +82,7 @@ export function VaultGate({ children }: { children: ReactNode }) {
     </> : <><p className="vault-eyebrow">WISDOM IN EVERY NUMBER.</p><h1>{recovering ? "Recover your local vault" : "A home for your financial life"}</h1><p className="muted">{recovering ? "Protected storage could not be verified. Restore a valid encrypted backup to recover your workspace." : "Create a private, encrypted workspace on this computer, or explore MYRITH with fictional demonstration data."}</p><div className="stack">
       {!existing && <Button variant="primary" onClick={() => setView("create")}>Create personal vault</Button>}
       <Button busy={vault?.busy} onClick={() => void vault?.run(api => api.selectWorkspace("demo"))}>Explore Demo Mode</Button><Button variant="ghost" onClick={() => setView("restore")}>Restore encrypted backup</Button>
-    </div><p className="small-copy muted">No cloud account. No automatic financial data sharing. Financial accounts and records arrive in a later stage.</p></>}
+    </div><p className="small-copy muted">No cloud account. No automatic financial data sharing. Record bank accounts and balances privately on this device.</p></>}
     {vault?.error && (!status || transition || (view === "welcome" && (!existing || recovering))) && <p role="alert" className="validation">{vault.error}</p>}
   </section><p className="vault-footnote">Local by default. Keep your passphrase and encrypted backups safe.</p></main>;
 }
