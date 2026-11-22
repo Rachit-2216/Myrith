@@ -20,10 +20,10 @@ it("persists the five-account exact Banking oracle without creating journals", a
       profile,
       "SYNTHETIC",
     );
-    await seedBankingScenario(async (kind, input) =>
+    const ids = await seedBankingScenario(async (kind, input) =>
       service.execute(kind, input),
     );
-    const date = new Date().toLocaleDateString("en-CA");
+    const date = ids.asOf;
     const view = service.execute("query", {
       type: "overview",
       asOf: date,
